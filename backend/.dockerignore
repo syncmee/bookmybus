@@ -1,0 +1,11 @@
+__pycache__
+**/__pycache__
+.env*
+*.db
+tests
+.pytest_cache
+.ruff_cache
+.phase3-*
+**/*.db*
+**/.env*
+**/*.pyc

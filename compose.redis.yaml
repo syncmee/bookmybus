@@ -1,0 +1,11 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    # Derived, expiring state only. Keep access on the Compose network.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 5

@@ -1,3 +1,4 @@
+> **Current application** — Start with the [architecture and operations guide](docs/BookMyBus-architecture.md) or [download the Word version](docs/BookMyBus-architecture.docx). The Next.js frontend in `frontend/` uses FastAPI, PostgreSQL and Redis. See the [backend setup](backend/README.md) and [OpenAPI contract](docs/openapi.json). The Flask instructions below describe the legacy app. Checkout and operator inventory use demo data.
 
 ![Logo](https://github.com/syncmee/bookmybus/blob/main/static/logos/bmb_logo.png?raw=true)
 

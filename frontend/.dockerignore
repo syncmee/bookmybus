@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*
+test-results
+playwright-report
+.git
+*.tsbuildinfo
+
+.hallmark
+.agents

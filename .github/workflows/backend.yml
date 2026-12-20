@@ -1,0 +1,32 @@
+name: Backend
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 2s --health-retries 10
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      BMB_TEST_REDIS_URL: redis://localhost:6379/0
+      BMB_RACE: "1"
+      BMB_TEST_DATABASE_URL: postgresql+psycopg://postgres:ci_test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r backend/requirements-dev.txt
+      - run: ruff check backend && ruff format --check backend
+      - run: python -m pytest backend/tests -q
+      - run: python -m backend.export && git diff --exit-code docs/openapi.json
+      - run: docker build ./backend

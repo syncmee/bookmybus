@@ -14,6 +14,7 @@ import sys
 import os
 import tempfile
 import psycopg2
+from io import BytesIO
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -205,7 +206,7 @@ class TicketBooking(db.Model):
     selected_seat_count = db.Column(db.Integer, nullable=False)
     total_price = db.Column(db.Integer, nullable=False)
     duration = db.Column(db.String, nullable=False)
-    booking_date = db.Column(db.DateTime, default=booking_day, nullable=False)
+    booking_date = db.Column(db.DateTime, default=datetime.now, nullable=False)
 
     # Relationship to link back to User
     user = db.relationship('User', backref=db.backref('bookings', lazy=True))
@@ -225,8 +226,10 @@ def home():
 
         # Email configuration
         receiver_email = email
-        sender_email = 'bookmybus.info@gmail.com'
-        password = 'qprp xuxk gaml bdca'
+        sender_email = mail
+        password = mail_password
+        if not sender_email or not password:
+            return "Contact email is unavailable.", 503
         email_subject = f"{name} [Subject - {subject}] - bookmybus"
         smtp_server = "smtp.gmail.com"
         smtp_port = 587
@@ -297,6 +300,7 @@ def login():
                 db.session.add(new_user)
                 db.session.commit()
 
+                login_user(new_user)
                 # Redirect to the dashboard route with the username parameter
                 return redirect(url_for('dashboard', user=name))
 
@@ -612,8 +616,11 @@ def ticket_confirmation():
 
     # Email configuration
     receiver_email = email
-    sender_email = 'bookmybus.info@gmail.com'
-    password = 'qprp xuxk gaml bdca'
+    sender_email = mail
+    password = mail_password
+    if not sender_email or not password:
+        flash("Your ticket was saved. Email delivery is unavailable.", "warning")
+        return redirect(url_for("bookings"))
     email_subject = "Ticket Confirmation- bookmybus"
     smtp_server = "smtp.gmail.com"
     smtp_port = 587
@@ -717,44 +724,30 @@ def cancel_ticket(ticket_id):
     flash("Ticket has been cancelled successfully!", 'danger')
     return redirect(url_for('cancellation', user=current_user.name))
 @app.route('/download_ticket/<int:ticket_id>')
+@login_required
 def download_ticket(ticket_id):
-    # Fetch the booking details from the database using ticket_id
-    booking = TicketBooking.query.get_or_404(ticket_id)  # Implement this function
+    booking = TicketBooking.query.filter_by(id=ticket_id, user_id=current_user.id).first_or_404()
     name = f"{booking.first_name} {booking.last_name}"
-
+    if not os.getenv("PDFCROWD_USER") or not os.getenv("PDFCROWD_KEY"):
+        return "PDF delivery is unavailable.", 503
     try:
-        # Create the API client instance
-        client = pdfcrowd.HtmlToPdfClient('syncme', '0473b692705df598eb4ee6ec77f82839')
-
-        # Render the HTML directly to a string
+        client = pdfcrowd.HtmlToPdfClient(os.environ["PDFCROWD_USER"], os.environ["PDFCROWD_KEY"])
         rendered_html = render_template('ticketpdf.html', name=name, pnr=booking.pnr,
                                         FROM_CITY=booking.from_city, to_city=booking.to_city, dep=booking.departure_time, arv=booking.arrival_time,
                                         duration=booking.duration, seats=booking.selected_seats, date=booking.date,
                                         bustype=booking.bus_type,age=booking.age)
 
-        # Create a temporary HTML file
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.html') as temp_html:
-            temp_html.write(rendered_html.encode('utf-8'))
-            temp_html_path = temp_html.name
-
-        # Define the output PDF file path
-        output_file_path = os.path.join(app.root_path, 'static', f'{booking.pnr}-Ticket.pdf')
-
-        # Run the conversion using the temporary HTML file
-        client.convertFileToFile(temp_html_path, output_file_path)
-
-        # Send the generated PDF file to the user
-        return send_file(output_file_path, as_attachment=True)
-
-    except pdfcrowd.Error as why:
-        sys.stderr.write('Pdfcrowd Error: {}\n'.format(why))
-        return "An error occurred while generating the PDF: {}".format(why), 500
-
-    finally:
-        # Clean up the temporary file
-        if os.path.exists(temp_html_path):
-            os.remove(temp_html_path)
-
+        with tempfile.TemporaryDirectory() as directory:
+            source = os.path.join(directory, "ticket.html")
+            target = os.path.join(directory, "ticket.pdf")
+            with open(source, "w", encoding="utf-8") as handle:
+                handle.write(rendered_html)
+            client.convertFileToFile(source, target)
+            with open(target, "rb") as handle:
+                ticket = BytesIO(handle.read())
+        return send_file(ticket, as_attachment=True, download_name=f"{booking.pnr}-Ticket.pdf")
+    except pdfcrowd.Error:
+        return "PDF delivery is unavailable.", 503
 
 
 @login_manager.unauthorized_handler

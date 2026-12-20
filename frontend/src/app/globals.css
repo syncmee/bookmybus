@@ -1,0 +1,278 @@
+/* Hallmark | BookMyBus | app redesign | Pink City route poster */
+/* Critique: keep the form on clear paper and avoid competing ornament in the timetable. */
+/* Waive 80: the route poster depicts the Delhi-Jaipur service and its moving coach. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display), var(--font-atkinson), ui-sans-serif, sans-serif;
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * BookMyBus design tokens — "the route line".
+ * Highway-sign green for identity and states, marigold reserved for the
+ * primary commercial action (CTA), ink on cool paper for everything else.
+ */
+:root {
+  --font-atkinson: "Atkinson Hyperlegible";
+  --font-display: "Bricolage Grotesque Variable";
+  --background: #fffdf7;
+  --sky: #ffedcb;
+  --ink: #073e3c;
+  --shade: #133f3615;
+  --foreground: var(--ink);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--ink);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--ink);
+  --primary: #08665d;
+  --primary-foreground: oklch(0.985 0.004 170);
+  --secondary: oklch(0.945 0.01 170);
+  --secondary-foreground: oklch(0.28 0.02 172);
+  --muted: oklch(0.95 0.006 165);
+  --muted-foreground: oklch(0.5 0.02 168);
+  --accent: oklch(0.94 0.012 170);
+  --accent-foreground: oklch(0.28 0.02 172);
+  --cta: #ffb839;
+  --cta-foreground: oklch(0.24 0.03 80);
+  --destructive: oklch(0.52 0.19 27);
+  --destructive-foreground: oklch(0.985 0.01 27);
+  --border: oklch(0.92 0.008 165);
+  --input: #798c82;
+  --ring: oklch(0.55 0.08 178);
+  --chart-1: #08665d;
+  --chart-2: #ffb839;
+  --chart-3: oklch(0.65 0.09 190);
+  --chart-4: oklch(0.5 0.02 168);
+  --chart-5: oklch(0.62 0.12 45);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.985 0.004 170);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: #08665d;
+  --sidebar-primary-foreground: oklch(0.985 0.004 170);
+  --sidebar-accent: oklch(0.94 0.012 170);
+  --sidebar-accent-foreground: oklch(0.28 0.02 172);
+  --sidebar-border: oklch(0.92 0.008 165);
+  --sidebar-ring: oklch(0.55 0.08 178);
+}
+
+.dark {
+  --sky: #163e39;
+  --ink: #fffdf7;
+  --background: oklch(0.19 0.01 170);
+  --foreground: oklch(0.94 0.006 170);
+  --card: oklch(0.235 0.012 170);
+  --card-foreground: oklch(0.94 0.006 170);
+  --popover: oklch(0.235 0.012 170);
+  --popover-foreground: oklch(0.94 0.006 170);
+  --primary: oklch(0.72 0.1 172);
+  --primary-foreground: oklch(0.2 0.02 172);
+  --secondary: oklch(0.28 0.014 170);
+  --secondary-foreground: oklch(0.92 0.008 170);
+  --muted: oklch(0.27 0.012 170);
+  --muted-foreground: oklch(0.68 0.014 168);
+  --accent: oklch(0.3 0.016 170);
+  --accent-foreground: oklch(0.94 0.006 170);
+  --cta: oklch(0.75 0.14 75);
+  --cta-foreground: oklch(0.22 0.03 80);
+  --destructive: oklch(0.62 0.19 27);
+  --destructive-foreground: oklch(0.985 0.01 27);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.6 0.09 178);
+  --chart-1: oklch(0.72 0.1 172);
+  --chart-2: oklch(0.75 0.14 75);
+  --chart-3: oklch(0.65 0.09 190);
+  --chart-4: oklch(0.68 0.014 168);
+  --chart-5: oklch(0.62 0.12 45);
+  --sidebar: oklch(0.235 0.012 170);
+  --sidebar-foreground: oklch(0.94 0.006 170);
+  --sidebar-primary: oklch(0.72 0.1 172);
+  --sidebar-primary-foreground: oklch(0.2 0.02 172);
+  --sidebar-accent: oklch(0.3 0.016 170);
+  --sidebar-accent-foreground: oklch(0.94 0.006 170);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.6 0.09 178);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+
+  }
+  ::selection {
+    @apply bg-primary/15;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* The signature route line draws itself once on load. */
+@keyframes route-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.route-grow {
+  transform-origin: left center;
+  animation: route-grow 600ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-grow {
+    animation: none;
+  }
+}
+
+/* Fares and clock times align vertically in lists. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+html, body { overflow-x: clip; }
+h1, h2 { min-width: 0; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+body:has(.journey) > header { background: var(--sky); border-color: transparent; }
+.journey {
+  --overlap: 60px;
+  background: linear-gradient(var(--sky) calc(100% - var(--overlap)), transparent 0);
+}
+.scenery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(340px, 33vw, 410px);
+  padding-block: 24px 48px;
+}
+.scenery h1 {
+  font-size: clamp(48px, 6.45vw, 82px);
+  font-weight: 800;
+  line-height: .96;
+  letter-spacing: -.063em;
+}
+.scenery p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 24px; }
+.pink-city {
+  position: absolute;
+  width: 63%;
+  right: -6%;
+  bottom: -1%;
+}
+.search-card {
+  position: relative;
+  overflow: visible;
+  padding: 0;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px var(--shade), 0 1px 3px var(--shade);
+}
+.search-card > [data-slot=card-content] { padding: clamp(16px, 2vw, 26px); }
+main form.space-y-4 {
+  background: var(--card);
+  padding: clamp(18px, 4vw, 30px);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px var(--shade);
+}
+main form.space-y-4 input, main form.space-y-4 button[type=submit] { height: 48px; }
+.journey-form, .cities, .dates { display: grid; gap: 16px; align-items: start; }
+.cities { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+.swap { padding-top: 27px; }
+.swap button { width: 44px; height: 44px; color: var(--primary); }
+.dates { grid-template-columns: minmax(0,1fr) auto; }
+.journey-form input { font-size: 16px; height: 48px; box-shadow: none; background: var(--background); }
+.journey-form input::placeholder { color: var(--muted-foreground); }
+.journey-form label { font-weight: bold; }
+.journey-form button[type=submit] { height: 48px; font-size: 17px; }
+.timetable a { transition: color .16s; }
+.timetable a:hover { color: var(--primary); border-color: currentColor; }
+.departure { border-inline-start: 5px solid var(--primary); }
+.departure:hover { box-shadow: 0 6px 22px var(--shade); }
+footer nav a { display: inline-block; padding-block: 4px; }
+@media(min-width:960px) {
+  .journey-form.hero { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
+}
+@media(max-width:959px) {
+  .journey { --overlap: 120px; }
+  .scenery { min-height: 285px; }
+  .scenery h1 { font-size: 6.3vw; }
+  .scenery p { max-width: 260px; }
+}
+@media(max-width:700px) {
+  .journey { --overlap: 220px; }
+  .scenery { display: block; padding: 22px 0 0; min-height: 0; text-align: center; }
+  .scenery h1 { font-size: clamp(40px, 12vw, 64px); }
+  .scenery p { max-width: none; margin-top: 12px; font-size: 16px; }
+  .pink-city { position: relative; width: 100%; max-width: 460px; margin: 6px auto -6px; right: 0; }
+  .cities, .dates { grid-template-columns: minmax(0,1fr); position: relative; }
+  .swap { position: absolute; right: 10px; top: calc(50% - 8px); padding: 0; z-index: 1; }
+  .swap svg { transform: rotate(90deg); }
+  input, select, textarea { font-size: 16px; min-height: 44px; }
+  button[data-slot=button], a[data-slot=button] { min-height: 44px; }
+  [data-slot=sheet-trigger] { min-width: 44px; min-height: 44px; }
+  .timetable { padding-block: 40px; }
+  .timetable a { padding-block: 18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

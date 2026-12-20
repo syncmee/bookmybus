@@ -1,0 +1,15 @@
+services:
+  redis:
+    extends:
+      file: compose.redis.yaml
+      service: redis
+  api:
+    build: ./backend
+    image: bookmybus-api:phase4
+    ports:
+      - "127.0.0.1:${BMB_API_PORT:-8000}:8000"
+    environment:
+      BMB_REDIS_URL: redis://redis:6379/0
+      BMB_DATABASE_URL: ${BMB_DATABASE_URL:?Set the initialized Supabase database URL in .env}
+      BMB_SECURE_COOKIE: "false"
+      BMB_DEMO_CHECKOUT: "true"

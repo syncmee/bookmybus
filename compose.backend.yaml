@@ -1,0 +1,33 @@
+services:
+  redis:
+    extends:
+      file: compose.redis.yaml
+      service: redis
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: bmb
+      POSTGRES_PASSWORD: ${BMB_DEV_PASSWORD:?Set a local alphanumeric BMB_DEV_PASSWORD}
+      POSTGRES_DB: bookmybus
+    volumes:
+      - bmb_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bmb -d bookmybus"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      BMB_REDIS_URL: redis://redis:6379/0
+      BMB_DATABASE_URL: postgresql+psycopg://bmb:${BMB_DEV_PASSWORD}@db/bookmybus
+      BMB_SECURE_COOKIE: "false"
+      BMB_DEMO_CHECKOUT: "true"
+    command: ["sh", "-c", "python -m alembic -c backend/alembic.ini upgrade head && python -m backend.seed && exec python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000"]
+volumes:
+  bmb_pg:

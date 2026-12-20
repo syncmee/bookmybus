@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" fill="none">
+<defs>
+<linearGradient id="hill" x2=".95" y2=".2"><stop stop-color="#e3f3ed"/><stop offset=".7" stop-color="#7dbbae"/></linearGradient>
+<path id="palm" fill="#175e55" d="M0 0Q-13-111 6-168Q-24-161-35-122Q-43-145-20-165Q-65-148-67-138Q-58-179-15-179Q-47-193-71-179Q-52-212-3-187Q-26-222-40-221Q-9-229 11-186Q33-226 63-205Q48-210 27-184Q68-196 76-158Q50-179 26-175Q65-155 48-119Q43-151 15-168Q-1-92 13 0Z"/>
+<g id="wheel"><circle r="21" fill="#102f32"/><circle r="13" fill="#dce6df"/><circle r="9" fill="#789b97"/><circle r="4" fill="#132e36"/></g>
+</defs>
+<circle cx="480" cy="121" r="86" fill="#ffca64"/>
+<g fill="#fff" opacity=".88"><path d="M175 97q10-13 32-11 21-39 51-13 18-3 25 14 22 0 30 10Z"/><path d="M506 88q4-10 28-12 20-36 49-5 28-5 37 17Z"/></g>
+<path fill="url(#hill)" d="M0 218Q79 209 162 165T295 147Q339 94 390 132Q455 171 500 143T653 111L780 66V310H0Z"/>
+<path fill="#569d8e" d="M92 241Q165 208 222 184T359 182Q441 212 538 159T780 104V310H92Z"/>
+<path fill="#328377" d="M141 262Q210 194 356 216T592 177L780 134V320H141Z"/>
+<path fill="#19685f" d="M45 275Q100 246 170 254T300 239L780 190V340H45Z"/>
+<use href="#palm" transform="translate(695 249) rotate(-10) scale(1.05)"/>
+<use href="#palm" transform="translate(733 250) rotate(9) scale(.68)"/>
+<use href="#palm" transform="translate(208 266) rotate(-8) scale(.46)"/>
+<path stroke="#1b5652" stroke-linecap="round" stroke-width="3" d="M344 60q9-1 14 6 4-10 14-11m-65-8q7-1 11 5 5-8 12-9m51 32q6-1 8 4 5-7 10-7"/>
+<path fill="#b8d298" d="M0 275Q360 241 780 237V340H0Z"/>
+<path fill="#344d4f" d="M0 285L780 240v100H0Z"/>
+<path stroke="#f4e6bf" stroke-width="4" stroke-dasharray="58 37" d="M106 305L780 259"/>
+<g transform="translate(260 127) rotate(-3)">
+<ellipse cx="170" cy="145" rx="192" ry="8" fill="#163636"/>
+<path fill="#fdf9ea" d="M0 34Q0 0 34 0H320Q350 0 354 24L365 87V128Q365 138 354 138H8Q0 138 0 130Z"/>
+<path fill="#10393e" d="M0 32Q0 10 23 10H335Q350 12 353 30L363 87H0Z"/>
+<path fill="#3f7378" d="M9 24H293V78H9ZM311 25H345L354 78H311Z"/>
+<path fill="#82b6af" opacity=".65" d="M20 24H65L22 78H9V41ZM181 24H253L207 78H135ZM319 25H345L311 67V35Z"/>
+<path stroke="#123b41" stroke-width="6" d="M50 21V83M99 21V83M148 21V83M197 21V83M246 21V83"/>
+<path fill="#f7ad35" d="M0 91H116Q145 91 185 112L243 138H0Z"/>
+<path fill="#087365" d="M0 102H99C141 102 160 131 231 116L316 94L365 94V127Q365 138 353 138H0Z"/>
+<path fill="#184448" d="M0 130H365V136H0Z"/>
+<path stroke="#183c40" stroke-width="5" d="M351 35H372V56"/>
+<path stroke="#ffe1a5" stroke-width="6" d="M348 111H365"/>
+<path stroke="#ff7655" stroke-width="6" d="M2 94V116"/>
+<use href="#wheel" x="58" y="129"/><use href="#wheel" x="290" y="129"/>
+<text x="174" y="104" fill="#145c54" font-family="Arial,sans-serif" font-weight="bold" font-size="14">BookMyBus</text>
+</g>
+</svg>
