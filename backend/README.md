@@ -2,11 +2,13 @@
 
 Run from the repository root with Python 3.11. The root Flask entry point remains separate. Do not point this service at the old application database. No legacy accounts or bookings are imported.
 
-## Supabase, Redis and Kafka
+## Supabase, Redis, Kafka and notifications
+
+For both Compose configurations, generate a 64-character service token with `python -c "import secrets; print(secrets.token_hex(32))"` and set BMB_NOTIFICATION_TOKEN in the private root .env. Only the API and delivery worker need this token. Keep it out of Git and frontend configuration.
 
 Keep BMB_DATABASE_URL in the ignored root .env. For an existing Phase 4 database, install the updated backend dependencies and run `python -m alembic -c backend/alembic.ini upgrade head` once before starting Phase 5. Revision 8fa4816deb13 adds booking_outbox. Do not bootstrap an existing database.
 
-Run `docker compose -f compose.supabase.yaml up -d --build --wait` with Docker Compose 2.20.2 or newer. This starts FastAPI on loopback port 8000, Redis, a single Kafka broker, the publisher and the demo inbox. The topic setup container exits successfully after creating booking.events.v1. The stack does not initialize or reseed Supabase. Use only one Compose configuration at a time. Both configurations enable demo checkout for local HTTP.
+Run `docker compose -f compose.supabase.yaml up -d --build --wait` with Docker Compose 2.20.2 or newer. This starts FastAPI on loopback port 8000, Redis, a single Kafka broker, the publisher, the notification consumer and the local delivery worker. The topic setup container exits successfully after creating booking.events.v1. The stack does not initialize or reseed Supabase. Use only one Compose configuration at a time. Both configurations enable demo checkout for local HTTP.
 
 See the [Kafka operations guide](../docs/kafka.md) for failure handling and the isolated broker test.
 
@@ -67,7 +69,7 @@ The API currently supports a single lead passenger and local accounts. Social si
 Use a dedicated disposable Redis database for BMB_TEST_REDIS_URL to include cache, lease and rate limit integration tests. The tests use unique prefixes. Never use the application database as BMB_TEST_DATABASE_URL.
 
 ```powershell
-& $py -m pytest backend/tests tests/test_kafka.py -q
+& $py -m pytest backend/tests tests -q
 & $py -m backend.export
 & $py -m alembic -c backend/alembic.ini check
 ```

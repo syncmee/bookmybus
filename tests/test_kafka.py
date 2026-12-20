@@ -9,9 +9,10 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend import consumer, publisher
+from backend import publisher
 from backend.db import orders, outbox, seats
 from backend.events import TOPIC, BookingEvent
+from backend.notifications import consumer
 from backend.repositories import booking
 from backend.tests.test_api import account, base, client, trips
 from backend.tests.test_api import api as booking_api  # noqa: F401

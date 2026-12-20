@@ -6,16 +6,17 @@ services:
       service: redis
   api:
     build: ./backend
-    image: bookmybus-api:phase5
+    image: bookmybus-api:phase6
     ports:
       - "127.0.0.1:${BMB_API_PORT:-8000}:8000"
     environment:
       BMB_REDIS_URL: redis://redis:6379/0
+      BMB_NOTIFICATION_TOKEN: ${BMB_NOTIFICATION_TOKEN:?Set a random internal notification token}
       BMB_DATABASE_URL: ${BMB_DATABASE_URL:?Set the initialized Supabase database URL in .env}
       BMB_SECURE_COOKIE: "false"
       BMB_DEMO_CHECKOUT: "true"
   publisher:
-    image: bookmybus-api:phase5
+    image: bookmybus-api:phase6
     pull_policy: never
     command: ["python", "-m", "backend.publisher"]
     restart: unless-stopped

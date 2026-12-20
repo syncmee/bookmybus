@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import auth, booking, catalogue
+from . import auth, booking, catalogue, internal
 from .config import database_url
 from .db import database, trips
 from .errors import ServiceError
@@ -38,6 +38,8 @@ async def lifespan(api: FastAPI):
 def create_app(url=None, secure=None):
     api = FastAPI(title="BookMyBus", version="1.0.0", lifespan=lifespan)
     api.state.db = database(url or database_url())
+    api.state.notification_token = os.getenv("BMB_NOTIFICATION_TOKEN", "")
+    api.include_router(internal.router)
     api.state.redis = RedisStore(os.getenv("BMB_REDIS_URL"))
     api.state.demo = os.getenv("BMB_DEMO_CHECKOUT", "false").lower() == "true"
     api.state.secure = (

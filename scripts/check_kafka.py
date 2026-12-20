@@ -83,6 +83,51 @@ def exercise():
         )
         return int(docker("exec", inbox, "python", "-c", code))
 
+    def delivered():
+        code = (
+            "import sqlite3;db=sqlite3.connect('/var/lib/bmb/inbox.db');"
+            "print(db.execute('SELECT count(*) FROM local_inbox WHERE booking_id=?',"
+            f"('{bid}',)).fetchone()[0])"
+        )
+        return int(docker("exec", inbox, "python", "-c", code))
+
+    # Stop both notification processes. The booking remains usable while
+    # Kafka holds the event. Resume the consumer before the delivery worker.
+    delivery = f"{project}-delivery-1"
+    docker("stop", delivery, inbox)
+    try:
+        client.post(
+            "bookings", json={"hold_id": bid, "passenger": "Demo Rider"}
+        ).raise_for_status()
+        assert (
+            client.get(path + "/ticket").raise_for_status().content.startswith(b"%PDF")
+        )
+        wait_for(
+            lambda: (
+                query(
+                    f"SELECT count(*) FROM booking_outbox WHERE booking_id='{bid}' AND published_at IS NOT NULL"
+                )
+                == "1"
+            )
+        )
+        docker("start", inbox)
+        wait_for(lambda: jobs() == 1)
+        assert delivered() == 0
+    finally:
+        docker("start", inbox, delivery)
+    wait_for(lambda: delivered() == 1)
+    client.post(path + "/cancel").raise_for_status()
+    wait_for(lambda: delivered() == 2)
+    print("Notification outage, catch-up and local delivery passed", flush=True)
+
+    # Use a separate booking to test a broker outage, including cancellation.
+    reservation = (
+        client.post("holds", json={"trip_id": trip["id"], "seats": [33]})
+        .raise_for_status()
+        .json()
+    )
+    bid = str(UUID(reservation["id"]))
+    path = "bookings/" + bid
     where = f" FROM booking_outbox WHERE booking_id='{bid}'"
     docker("stop", broker)
     try:
@@ -118,6 +163,7 @@ def exercise():
         )
     )
     wait_for(lambda: jobs() == 2)
+    wait_for(lambda: delivered() == 2)
     # Replay the same event using its original key and ID, then wait for the
     # consumer group's committed offset to advance beyond the replay.
     replay = """
@@ -151,8 +197,8 @@ c.close()
     wait_for(
         lambda: int(docker("exec", inbox, "python", "-c", check, str(partition))) > last
     )
-    assert jobs() == 2
-    print("Recovery passed. Three replays consumed. One job per event type.")
+    assert jobs() == delivered() == 2
+    print("Recovery passed. Three replays consumed. One local delivery per event type.")
 
 
 if __name__ == "__main__":

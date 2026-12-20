@@ -1,5 +1,7 @@
 # BookMyBus architecture
 
+**Phase 6 update** — The first extracted service handles notifications. A Kafka consumer and a separate delivery worker run from their own image. Their database holds delivery jobs, retry deadlines and a local inbox. Only the worker requests contact information from the booking API. Accounts, search and bookings still run together. See [current configuration and recovery checks](kafka.md) before using the older setup instructions below.
+
 **Phase 5 update** — Confirmation and cancellation now write events to a PostgreSQL outbox. A publisher sends them to Kafka and a consumer creates delivery jobs in an independent demo inbox. See the [Kafka flow and operations guide](kafka.md). The original Phase 4 walkthrough below describes the application before this change.
 
 ## 1. What works today

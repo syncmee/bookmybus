@@ -1,0 +1,4 @@
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+pydantic==2.14.4
+confluent-kafka==2.12.2

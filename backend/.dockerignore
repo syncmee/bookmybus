@@ -9,3 +9,5 @@ tests
 **/*.db*
 **/.env*
 **/*.pyc
+notifications/
+consumer.py

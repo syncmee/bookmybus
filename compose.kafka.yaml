@@ -38,11 +38,9 @@ services:
     entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
     command: ["--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", "booking.events.v1", "--partitions", "3", "--replication-factor", "1"]
   inbox:
-    image: bookmybus-api:phase5
-    pull_policy: never
-    command: ["python", "-m", "backend.consumer"]
-    healthcheck:
-      disable: true
+    build: ./backend/notifications
+    image: bookmybus-notifications:phase6
+    command: ["python", "-m", "notifications.consumer"]
     depends_on:
       topic:
         condition: service_completed_successfully
@@ -50,6 +48,17 @@ services:
     environment:
       BMB_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       BMB_NOTIFICATION_DATABASE_URL: sqlite:////var/lib/bmb/inbox.db
+    volumes:
+      - inbox_data:/var/lib/bmb
+  delivery:
+    image: bookmybus-notifications:phase6
+    pull_policy: never
+    command: ["python", "-m", "notifications.worker"]
+    restart: unless-stopped
+    environment:
+      BMB_NOTIFICATION_DATABASE_URL: sqlite:////var/lib/bmb/inbox.db
+      BMB_BOOKING_API_URL: http://api:8000
+      BMB_NOTIFICATION_TOKEN: ${BMB_NOTIFICATION_TOKEN:?Set a random internal notification token}
     volumes:
       - inbox_data:/var/lib/bmb
 volumes:

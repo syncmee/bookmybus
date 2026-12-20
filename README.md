@@ -1,4 +1,4 @@
-> **Current application** — Start with the [architecture guide](docs/BookMyBus-architecture.md) and [Phase 5 Kafka operations](docs/kafka.md). Next.js uses FastAPI, PostgreSQL and Redis. Kafka carries booking events to a demo inbox. See the [backend setup](backend/README.md), [OpenAPI contract](docs/openapi.json) and [Phase 4 Word snapshot](docs/BookMyBus-architecture.docx). The Flask instructions below describe the legacy app. Checkout and operator inventory use demo data.
+> **Current application** — Start with the [architecture guide](docs/BookMyBus-architecture.md) and [Kafka and notification operations](docs/kafka.md). Next.js uses FastAPI, PostgreSQL and Redis. Kafka carries booking events to an independent notification service with local delivery. See the [backend setup](backend/README.md), [OpenAPI contract](docs/openapi.json) and [Phase 4 Word snapshot](docs/BookMyBus-architecture.docx). The Flask instructions below describe the legacy app. Checkout and operator inventory use demo data.
 
 ![Logo](https://github.com/syncmee/bookmybus/blob/main/static/logos/bmb_logo.png?raw=true)
 

@@ -19,7 +19,7 @@ services:
       retries: 15
   api:
     build: ./backend
-    image: bookmybus-api:phase5
+    image: bookmybus-api:phase6
     depends_on:
       db:
         condition: service_healthy
@@ -27,12 +27,13 @@ services:
       - "127.0.0.1:${BMB_API_PORT:-8000}:8000"
     environment:
       BMB_REDIS_URL: redis://redis:6379/0
+      BMB_NOTIFICATION_TOKEN: ${BMB_NOTIFICATION_TOKEN:?Set a random internal notification token}
       BMB_DATABASE_URL: postgresql+psycopg://bmb:${BMB_DEV_PASSWORD}@db/bookmybus
       BMB_SECURE_COOKIE: "false"
       BMB_DEMO_CHECKOUT: "true"
     command: ["sh", "-c", "python -m alembic -c backend/alembic.ini upgrade head && python -m backend.seed && exec python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000"]
   publisher:
-    image: bookmybus-api:phase5
+    image: bookmybus-api:phase6
     pull_policy: never
     command: ["python", "-m", "backend.publisher"]
     restart: unless-stopped
