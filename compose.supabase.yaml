@@ -1,3 +1,4 @@
+include: [compose.kafka.yaml]
 services:
   redis:
     extends:
@@ -5,7 +6,7 @@ services:
       service: redis
   api:
     build: ./backend
-    image: bookmybus-api:phase4
+    image: bookmybus-api:phase5
     ports:
       - "127.0.0.1:${BMB_API_PORT:-8000}:8000"
     environment:
@@ -13,3 +14,18 @@ services:
       BMB_DATABASE_URL: ${BMB_DATABASE_URL:?Set the initialized Supabase database URL in .env}
       BMB_SECURE_COOKIE: "false"
       BMB_DEMO_CHECKOUT: "true"
+  publisher:
+    image: bookmybus-api:phase5
+    pull_policy: never
+    command: ["python", "-m", "backend.publisher"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+      topic:
+        condition: service_completed_successfully
+    environment:
+      BMB_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      BMB_DATABASE_URL: ${BMB_DATABASE_URL:?Set the initialized Supabase database URL in .env}

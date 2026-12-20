@@ -26,7 +26,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r backend/requirements-dev.txt
-      - run: ruff check backend && ruff format --check backend
-      - run: python -m pytest backend/tests -q
+      - run: ruff check backend tests scripts && ruff format --check backend tests scripts
+      - run: python -m pytest backend/tests tests/test_kafka.py -q
       - run: python -m backend.export && git diff --exit-code docs/openapi.json
-      - run: docker build ./backend
+      - name: Verify Kafka outage, recovery and replay
+        env:
+          COMPOSE_PROJECT_NAME: bmbqa_ci
+          BMB_DEV_PASSWORD: local_ci_only
+          BMB_API_PORT: "18001"
+        run: |
+          trap 'docker compose -f compose.backend.yaml down --volumes' EXIT
+          docker compose -f compose.backend.yaml up -d --build --wait --wait-timeout 180
+          python scripts/check_kafka.py

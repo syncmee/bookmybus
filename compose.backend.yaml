@@ -1,3 +1,4 @@
+include: [compose.kafka.yaml]
 services:
   redis:
     extends:
@@ -18,16 +19,32 @@ services:
       retries: 15
   api:
     build: ./backend
+    image: bookmybus-api:phase5
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${BMB_API_PORT:-8000}:8000"
     environment:
       BMB_REDIS_URL: redis://redis:6379/0
       BMB_DATABASE_URL: postgresql+psycopg://bmb:${BMB_DEV_PASSWORD}@db/bookmybus
       BMB_SECURE_COOKIE: "false"
       BMB_DEMO_CHECKOUT: "true"
     command: ["sh", "-c", "python -m alembic -c backend/alembic.ini upgrade head && python -m backend.seed && exec python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000"]
+  publisher:
+    image: bookmybus-api:phase5
+    pull_policy: never
+    command: ["python", "-m", "backend.publisher"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+      topic:
+        condition: service_completed_successfully
+    environment:
+      BMB_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      BMB_DATABASE_URL: postgresql+psycopg://bmb:${BMB_DEV_PASSWORD}@db/bookmybus
 volumes:
   bmb_pg:

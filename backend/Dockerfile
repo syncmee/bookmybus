@@ -3,6 +3,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -m bmb
+RUN mkdir -p /var/lib/bmb && chown bmb:bmb /var/lib/bmb
 COPY *.py alembic.ini backend/
 COPY migrations/ backend/migrations/
 COPY repositories/ backend/repositories/

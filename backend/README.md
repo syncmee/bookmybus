@@ -2,9 +2,13 @@
 
 Run from the repository root with Python 3.11. The root Flask entry point remains separate. Do not point this service at the old application database. No legacy accounts or bookings are imported.
 
-## Supabase and Redis
+## Supabase, Redis and Kafka
 
-For the initialized Supabase database, keep BMB_DATABASE_URL in the ignored root .env and run `docker compose -f compose.supabase.yaml up -d --build --wait`. This starts FastAPI on loopback port 8000 and Redis on the internal Docker network. It does not initialize or reseed Supabase. Use only one Compose stack at a time. Both configurations enable demo checkout for local HTTP.
+Keep BMB_DATABASE_URL in the ignored root .env. For an existing Phase 4 database, install the updated backend dependencies and run `python -m alembic -c backend/alembic.ini upgrade head` once before starting Phase 5. Revision 8fa4816deb13 adds booking_outbox. Do not bootstrap an existing database.
+
+Run `docker compose -f compose.supabase.yaml up -d --build --wait` with Docker Compose 2.20.2 or newer. This starts FastAPI on loopback port 8000, Redis, a single Kafka broker, the publisher and the demo inbox. The topic setup container exits successfully after creating booking.events.v1. The stack does not initialize or reseed Supabase. Use only one Compose configuration at a time. Both configurations enable demo checkout for local HTTP.
+
+See the [Kafka operations guide](../docs/kafka.md) for failure handling and the isolated broker test.
 
 Redis caches schedules for 60 seconds. PostgreSQL provides current availability and determines seat ownership. The seed command invalidates schedules when it can reach the same Redis instance as the API. A Redis outage leaves search and booking available with per-process rate limits. Anonymous search and registration limits group requests by the connecting address, which may be shared behind a proxy.
 
@@ -56,14 +60,14 @@ GET /trips/{id} provides boarding_points and dropping_points. Pass selected name
 
 Set `Idempotency-Key` on POST /holds to a new UUID per selection. Retry the same request with the same key to recover an active hold without extending it. The same key with different seats, another trip or a closed hold returns 409. Keys are scoped to the account.
 
-The API currently supports a single lead passenger and local accounts. Social sign-in, payment orders, refunds, email delivery, Kafka and Kubernetes remain future work. Do not expose the demo publicly.
+The API currently supports a single lead passenger and local accounts. Social sign-in, payment orders, refunds, email delivery and Kubernetes remain future work. Do not expose the demo publicly.
 
 ## Verification
 
 Use a dedicated disposable Redis database for BMB_TEST_REDIS_URL to include cache, lease and rate limit integration tests. The tests use unique prefixes. Never use the application database as BMB_TEST_DATABASE_URL.
 
 ```powershell
-& $py -m pytest backend/tests -q
+& $py -m pytest backend/tests tests/test_kafka.py -q
 & $py -m backend.export
 & $py -m alembic -c backend/alembic.ini check
 ```

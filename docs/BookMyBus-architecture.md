@@ -1,5 +1,7 @@
 # BookMyBus architecture
 
+**Phase 5 update** — Confirmation and cancellation now write events to a PostgreSQL outbox. A publisher sends them to Kafka and a consumer creates delivery jobs in an independent demo inbox. See the [Kafka flow and operations guide](kafka.md). The original Phase 4 walkthrough below describes the application before this change.
+
 ## 1. What works today
 
 A passenger can search a demo timetable, choose seats, create an account, hold seats, confirm a simulated booking, revisit My Trips and download a PDF ticket. The API also supports cancellation before departure. No operator receives a reservation and no money moves.

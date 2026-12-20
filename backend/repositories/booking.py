@@ -1,7 +1,10 @@
+from uuid import uuid4
+
 from sqlalchemy import select, update
 
-from ..db import orders, seats, users
+from ..db import clock, orders, outbox, seats, users
 from ..errors import ServiceError
+from ..events import BookingEvent
 from ..schemas.booking import Reservation
 from .catalogue import trip
 
@@ -113,3 +116,14 @@ def history(c, user):
         .all()
     )
     return [reservation(c, row) for row in rows]
+
+
+def enqueue(c, booking_id, event_type):
+    event = BookingEvent(
+        event_id=uuid4(),
+        booking_id=booking_id,
+        event_type=event_type,
+        version=1,
+        timestamp=clock(c),
+    )
+    c.execute(outbox.insert().values(**event.model_dump(mode="json")))

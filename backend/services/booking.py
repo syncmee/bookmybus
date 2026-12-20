@@ -109,6 +109,7 @@ def confirm(db, user, data: Confirm, demo: bool) -> Reservation:
         ):
             raise ServiceError(409, "Hold no longer valid")
         repo.confirm(c, r, data, "BMB" + secrets.token_hex(8).upper())
+        repo.enqueue(c, r.id, "booking.confirmed")
         return repo.owned(c, user, r.id)
 
 
@@ -134,6 +135,7 @@ def cancel(db, user, booking_id: str) -> Reservation:
             raise ServiceError(409, "Trip has departed")
         repo.clear_seats(c, r)
         repo.cancel(c, r)
+        repo.enqueue(c, r.id, "booking.cancelled")
         return repo.owned(c, user, r.id)
 
 
