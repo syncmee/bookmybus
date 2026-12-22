@@ -2,7 +2,7 @@ import secrets
 from uuid import uuid4
 
 from ..db import clock, transaction
-from ..errors import ServiceError
+from ..errors import SeatConflict, ServiceError
 from ..repositories import booking as repo
 from ..repositories.catalogue import inventory, trip
 from ..schemas.booking import Confirm, Hold, Reservation
@@ -47,7 +47,7 @@ def _reserve(db, user, data, numbers, idempotency_key, recover_only):
             raise ServiceError(409, "Trip has departed")
         free = {row.number for row in inventory(c, t.id, now) if row.available}
         if not free.issuperset(numbers):
-            raise ServiceError(409, "Seat unavailable")
+            raise SeatConflict()
         rid = str(uuid4())
         repo.save_hold(
             c,

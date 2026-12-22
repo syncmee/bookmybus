@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowLeftRight, Search } from "lucide-react";
+import { useState, useTransition } from "react";
+import { ArrowLeftRight, LoaderCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -36,6 +36,8 @@ interface SearchFormProps {
  * per the brief: From, To, swap and date stay editable after submission).
  */
 export function SearchForm({ variant = "hero", defaults, autoFocus = false }: SearchFormProps) {
+  const [pending, startTransition] = useTransition();
+  const [swaps, setSwaps] = useState(0);
   const router = useRouter();
   const [from, setFrom] = useState<City | null>(defaults?.from ?? null);
   const [to, setTo] = useState<City | null>(defaults?.to ?? null);
@@ -43,6 +45,7 @@ export function SearchForm({ variant = "hero", defaults, autoFocus = false }: Se
   const [errors, setErrors] = useState<{ fromId?: string; toId?: string; date?: string }>({});
 
   function swap() {
+    setSwaps((count) => count + 1);
     setFrom(to);
     setTo(from);
     setErrors((e) => ({ ...e, fromId: undefined, toId: undefined }));
@@ -72,7 +75,7 @@ export function SearchForm({ variant = "hero", defaults, autoFocus = false }: Se
       fromName: from?.name ?? parsed.data.fromId,
       toName: to?.name ?? parsed.data.toId,
     });
-    router.push(`/search?${params.toString()}`);
+    startTransition(() => router.push(`/search?${params.toString()}`));
   }
 
   return (
@@ -105,7 +108,7 @@ export function SearchForm({ variant = "hero", defaults, autoFocus = false }: Se
                 aria-label="Swap departure and destination"
                 className="rounded-full"
               >
-                <ArrowLeftRight aria-hidden="true" />
+                <ArrowLeftRight aria-hidden="true" style={{ rotate: `${swaps * 180}deg` }} />
               </Button>
             </div>
 
@@ -143,9 +146,9 @@ export function SearchForm({ variant = "hero", defaults, autoFocus = false }: Se
               {errors.date && <FieldError>{errors.date}</FieldError>}
             </Field>
 
-            <Button type="submit" variant="cta" size="lg" className="h-11 w-full sm:w-auto sm:self-end sm:px-8">
-              <Search aria-hidden="true" />
-              Search buses
+            <Button type="submit" aria-label="Search buses" disabled={pending} aria-busy={pending} variant="cta" size="lg" className="h-11 w-full sm:w-auto sm:self-end sm:px-8">
+              {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <Search aria-hidden />}
+              <span role="status">{pending ? "Searching…" : "Search buses"}</span>
             </Button>
           </div>
         </form>

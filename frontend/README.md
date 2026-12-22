@@ -20,3 +20,5 @@ Browser tests require the local demo API and create a synthetic account. They st
 ## Container
 
 Build with `docker build --build-arg API_PROXY_ORIGIN=http://api:8000 -t bookmybus-web .` and run on the same container network as the API. The proxy origin is set at build time. The standalone image listens on port 3000.
+
+Use `GET /health/live` for web probes. It returns HTTP 200 with `ok` and `Cache-Control: no-store` without contacting the API. Only `/api/v1/*` forwards to FastAPI. Keep `/internal/*` and `/metrics` off the web proxy.

@@ -58,6 +58,29 @@ def enqueue(engine, rid, kind="booking.confirmed"):
     return wire
 
 
+def test_replay_repairs_missing_job_once(inbox_db):
+    event = consumer.BookingEvent(
+        event_id=uuid4(),
+        booking_id=uuid4(),
+        event_type="booking.confirmed",
+        version=1,
+        timestamp=10,
+    )
+    with inbox_db.begin() as conn:
+        conn.execute(
+            storage.processed_events.insert().values(
+                event_id=str(event.event_id), processed_at=11
+            )
+        )
+    assert consumer.record_event(inbox_db, event)
+    assert not consumer.record_event(inbox_db, event)
+    with inbox_db.connect() as conn:
+        assert conn.scalar(select(storage.processed_events.c.processed_at)) == 11
+        job = conn.execute(select(storage.delivery_jobs)).one()
+        assert job.booking_id == str(event.booking_id)
+        assert job.status == "pending"
+
+
 def test_retry_order_and_replay(inbox_db, monkeypatch, caplog):
     now = 100
     monkeypatch.setattr(worker, "time", lambda: now)
@@ -103,6 +126,24 @@ def test_expired_lease_cannot_overwrite_reclaimed_delivery(inbox_db, monkeypatch
         job = conn.execute(select(storage.delivery_jobs)).one()
         assert (job.status, job.attempts) == ("delivered", 2)
         assert conn.execute(select(storage.local_inbox)).one().event_id == job.event_id
+
+
+def test_stale_success_cannot_deliver_after_lease_reclaimed(inbox_db, monkeypatch):
+    now = 100
+    monkeypatch.setattr(worker, "time", lambda: now)
+    enqueue(inbox_db, uuid4())
+
+    def delayed_lookup(_):
+        nonlocal now
+        now += 31
+        assert worker.claim(inbox_db) is not None
+        return "stale@example.com"
+
+    assert worker.deliver_once(inbox_db, delayed_lookup)
+    with inbox_db.connect() as conn:
+        job = conn.execute(select(storage.delivery_jobs)).one()
+        assert job.attempts == 2 and job.lease_token is not None
+        assert conn.execute(select(storage.local_inbox)).first() is None
 
 
 def test_legacy_inbox_upgrade(tmp_path):

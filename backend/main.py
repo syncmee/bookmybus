@@ -11,7 +11,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from . import auth, booking, catalogue, internal
 from .config import database_url
 from .db import database, trips
-from .errors import ServiceError
+from .errors import SeatConflict, ServiceError
+from .metrics import install_metrics
 from .redis_store import RedisStore
 
 
@@ -38,6 +39,7 @@ async def lifespan(api: FastAPI):
 def create_app(url=None, secure=None):
     api = FastAPI(title="BookMyBus", version="1.0.0", lifespan=lifespan)
     api.state.db = database(url or database_url())
+    conflicts = install_metrics(api)
     api.state.notification_token = os.getenv("BMB_NOTIFICATION_TOKEN", "")
     api.include_router(internal.router)
     api.state.redis = RedisStore(os.getenv("BMB_REDIS_URL"))
@@ -52,14 +54,10 @@ def create_app(url=None, secure=None):
             router, prefix="/api/v1", dependencies=[Depends(write_guard)]
         )
 
-    @api.middleware("http")
-    async def privacy(request, call_next):
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
-
     @api.exception_handler(ServiceError)
     async def service_error(request, error):
+        if isinstance(error, SeatConflict):
+            conflicts.inc()
         return JSONResponse(
             status_code=error.status_code, content={"detail": error.detail}
         )

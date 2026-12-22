@@ -1,0 +1,11 @@
+images:
+  api: bookmybus-api:phase8
+  notifications: bookmybus-notifications:phase8
+  web: bookmybus-web:phase8
+replicas:
+  web: 2
+  api: 2
+  publisher: 1
+  consumer: 2
+  worker: 1
+seed: true

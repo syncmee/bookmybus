@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-metrics
+spec:
+  selector: {app: notification-metrics}
+  ports: [{port: 9100}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-metrics
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: notification-metrics}
+  template:
+    metadata:
+      labels: {app: notification-metrics}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: metrics
+          image: {{ .Values.images.notifications }}
+          command: ["python", "-m", "notifications.metrics"]
+          env:
+            {{- include "bmb.env" "metrics" | nindent 12 }}
+          readinessProbe:
+            tcpSocket: {port: 9100}
+          livenessProbe:
+            tcpSocket: {port: 9100}
+            initialDelaySeconds: 15
+          resources:
+            {{- include "bmb.resources" . | nindent 12 }}

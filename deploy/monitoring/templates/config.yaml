@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      scrape_timeout: 5s
+      evaluation_interval: 10s
+    rule_files: [/etc/prometheus/alerts.yml]
+    scrape_configs:
+      - job_name: bookmybus-notifications
+        static_configs:
+          - targets: ['notification-metrics:9100']
+      - job_name: bookmybus-api
+        dns_sd_configs:
+          - names: ['api-metrics.{{ .Release.Namespace }}.svc.cluster.local']
+            type: A
+            port: 8000
+            refresh_interval: 15s
+  alerts.yml: |
+    groups:
+      - name: booking
+        rules:
+          - alert: NotificationMetricsUnavailable
+            expr: up{job="bookmybus-notifications"} == 0 or absent(up{job="bookmybus-notifications"})
+            for: 20s
+          - alert: KafkaQueryFailed
+            expr: bmb_kafka_query_up == 0
+            for: 20s
+          - alert: NotificationQueryFailed
+            expr: bmb_notification_query_up == 0
+            for: 20s
+          - alert: ConsumerBehind
+            expr: bmb_kafka_consumer_lag > 0
+            for: 30s
+          - alert: DeliveryBacklog
+            expr: sum(bmb_notification_jobs{status=~"pending|retry|processing"}) > 0
+            for: 30s
+          - alert: DeliveryFailed
+            expr: delta(bmb_notification_delivery_failures[2m]) > 0
+          - alert: OutboxStalled
+            expr: max(bmb_outbox_oldest_age_seconds) > 30
+          - alert: BookingMetricsUnavailable
+            expr: absent(up{job="bookmybus-api"} == 1) or min(bmb_outbox_scrape_success) == 0
+            for: 20s

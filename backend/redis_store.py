@@ -17,7 +17,7 @@ from redis.connection import Connection, SSLConnection
 from redis.exceptions import RedisError
 from redis.retry import Retry
 
-from .errors import ServiceError
+from .errors import SeatConflict
 from .schemas.catalogue import Trip
 
 logger = logging.getLogger(__name__)
@@ -175,7 +175,7 @@ class RedisStore:
         token = request_id + secrets.token_hex(16)
         acquired = self.call("eval", ACQUIRE, len(keys), *keys, token, request_id)
         if acquired == 0:
-            raise ServiceError(409, "Seat unavailable")
+            raise SeatConflict()
         # Idempotent retries still need the database to recover an earlier response.
         try:
             yield acquired == 2

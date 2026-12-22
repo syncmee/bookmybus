@@ -126,9 +126,14 @@ def deliver_once(engine, lookup):
                 )
             )
             log.warning("Contact lookup unavailable. Retry scheduled.")
-        elif c.execute(
-            stmt.values(status="delivered", last_error=None, next_attempt_at=0)
-        ).rowcount:
+        elif (
+            c.scalar(
+                stmt.values(
+                    status="delivered", last_error=None, next_attempt_at=0
+                ).returning(jobs.c.event_id)
+            )
+            is not None
+        ):
             insert_once(
                 c,
                 local_inbox,

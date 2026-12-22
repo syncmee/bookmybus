@@ -67,9 +67,9 @@ versions = Table(
 
 def insert_once(c, table, **data):
     insert = pg_insert if c.dialect.name == "postgresql" else sqlite_insert
-    return (
-        c.execute(insert(table).values(**data).on_conflict_do_nothing()).rowcount == 1
-    )
+    # psycopg can report -1 for a successful INSERT. Check the returned row.
+    stmt = insert(table).values(**data).on_conflict_do_nothing()
+    return c.execute(stmt.returning(*table.primary_key.columns)).first() is not None
 
 
 @contextmanager

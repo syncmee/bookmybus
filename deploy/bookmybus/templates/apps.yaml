@@ -1,0 +1,69 @@
+{{- range $name, $replicas := .Values.replicas }}
+{{- $web := eq $name "web" }}
+{{- $http := or $web (eq $name "api") }}
+{{- $port := ternary 3000 8000 $web }}
+{{- $notification := or (eq $name "consumer") (eq $name "worker") }}
+{{- if $http }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: {app: {{ $name }}}
+  ports: [{port: {{ $port }}}]
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: {{ $replicas }}
+  {{- if $http }}
+  minReadySeconds: 3
+  {{- end }}
+  {{- if eq $name "publisher" }}
+  strategy: {type: Recreate}
+  {{- else }}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  {{- end }}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: {{ $name }}
+          image: {{ if $web }}{{ $.Values.images.web }}{{ else if $notification }}{{ $.Values.images.notifications }}{{ else }}{{ $.Values.images.api }}{{ end }}
+          imagePullPolicy: IfNotPresent
+          {{- if not $web }}
+          env:
+            {{- include "bmb.env" $name | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- include "bmb.resources" . | nindent 12 }}
+          {{- if $http }}
+          # Keep serving while the terminating endpoint leaves Service routing.
+          lifecycle:
+            preStop:
+              exec: {command: ["sleep", "5"]}
+          readinessProbe:
+            httpGet: {path: {{ ternary "/health/live" "/health/ready" $web }}, port: {{ $port }}}
+            periodSeconds: 5
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet: {path: /health/live, port: {{ $port }}}
+            initialDelaySeconds: 30
+            timeoutSeconds: 4
+          {{- else }}
+          command: ["python", "-m", "{{ if $notification }}notifications.{{ $name }}{{ else }}backend.publisher{{ end }}"]
+          livenessProbe:
+            exec: {command: ["sh", "-c", "kill -0 1"]}
+            periodSeconds: 30
+          {{- end }}
+{{- end }}

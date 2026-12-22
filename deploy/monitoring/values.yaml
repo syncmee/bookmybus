@@ -1,0 +1,2 @@
+prometheus: prom/prometheus:v3.5.1
+grafana: grafana/grafana:12.3.3

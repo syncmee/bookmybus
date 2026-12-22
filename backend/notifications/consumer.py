@@ -24,10 +24,11 @@ log = logging.getLogger(__name__)
 
 def record_event(engine, event: BookingEvent):
     with engine.begin() as c:
-        if not insert_once(
+        insert_once(
             c, processed_events, event_id=str(event.event_id), processed_at=int(time())
-        ):
-            return False
+        )
+        # Replays can repair an orphaned processed marker. Both the event ID
+        # and the booking/type constraint protect existing jobs from changes.
         return insert_once(
             c,
             delivery_jobs,

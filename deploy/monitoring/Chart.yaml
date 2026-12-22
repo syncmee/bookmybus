@@ -1,0 +1,4 @@
+apiVersion: v2
+name: monitoring
+version: 0.1.0
+description: Local BookMyBus monitoring in the application namespace

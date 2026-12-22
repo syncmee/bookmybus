@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: prepare-bookmybus
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 290
+  template:
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: Never
+      initContainers:
+        - name: booking
+          image: {{ .Values.images.api }}
+          command: ["sh", "-ec"]
+          args:
+            - |
+              python -m alembic -c backend/alembic.ini upgrade head
+              {{- if .Values.seed }}
+              python -m backend.seed
+              {{- end }}
+          env:
+            {{- include "bmb.env" "migrate" | nindent 12 }}
+          resources:
+            {{- include "bmb.resources" . | nindent 12 }}
+        - name: inbox
+          image: {{ .Values.images.notifications }}
+          command: ["python", "-m", "notifications.migrate"]
+          env:
+            {{- include "bmb.env" "inbox" | nindent 12 }}
+          resources:
+            {{- include "bmb.resources" . | nindent 12 }}
+      containers:
+        - name: topic
+          image: apache/kafka:3.9.1
+          command: ["/opt/kafka/bin/kafka-topics.sh"]
+          args: ["--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", "booking.events.v1", "--partitions", "3", "--replication-factor", "1"]
+          resources:
+            {{- include "bmb.resources" . | nindent 12 }}
