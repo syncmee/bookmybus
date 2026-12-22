@@ -83,6 +83,13 @@ def install_metrics(api: FastAPI):
             response = await call_next(request)
             status = response.status_code
             response.headers["Cache-Control"] = "no-store"
+            if request.scope["path"].startswith("/api/v1/"):
+                response.headers["X-Frame-Options"] = "DENY"
+                response.headers["X-Content-Type-Options"] = "nosniff"
+                response.headers["Referrer-Policy"] = "same-origin"
+                response.headers["Content-Security-Policy"] = (
+                    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+                )
             return response
         finally:
             if request.scope["path"].startswith("/api/v1/"):

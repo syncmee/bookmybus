@@ -14,6 +14,25 @@ from backend.notifications.metrics import metrics_app
 from backend.notifications.reader import provision_reader, reader_url
 
 
+def test_public_api_security_headers(monkeypatch):
+    monkeypatch.setenv("BMB_REDIS_URL", "")
+    monkeypatch.setattr("backend.services.catalogue.cities", Mock(return_value=[]))
+    with TestClient(create_app("sqlite://")) as client:
+        for path, expected in (("/api/v1/cities", 200), ("/api/v1/trips", 422)):
+            response = client.get(path)
+            assert response.status_code == expected
+            headers = response.headers
+            assert headers["cache-control"] == "no-store"
+            assert headers["x-frame-options"] == "DENY"
+            assert headers["x-content-type-options"] == "nosniff"
+            assert headers["referrer-policy"] == "same-origin"
+            assert set(headers["content-security-policy"].split("; ")) >= {
+                "frame-ancestors 'none'",
+                "base-uri 'self'",
+                "object-src 'none'",
+            }
+
+
 @pytest.mark.parametrize(
     "token,auth,allowed",
     [
