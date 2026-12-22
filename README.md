@@ -1,127 +1,69 @@
-> **Current application** — Start with the [architecture guide](docs/BookMyBus-architecture.md) and [Kafka and notification operations](docs/kafka.md). Next.js uses FastAPI, PostgreSQL and Redis. Kafka carries booking events to an independent notification service with local delivery. See the [backend setup](backend/README.md), [OpenAPI contract](docs/openapi.json) and [Phase 4 Word snapshot](docs/BookMyBus-architecture.docx). The Flask instructions below describe the legacy app. Checkout and operator inventory use demo data.
-
-![Logo](https://github.com/syncmee/bookmybus/blob/main/static/logos/bmb_logo.png?raw=true)
-
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
-[![portfolio](https://img.shields.io/badge/my_portfolio-000?style=for-the-badge&logo=ko-fi&logoColor=white)](https://github.com/syncmee/)
-[![linkedin](https://img.shields.io/badge/linkedin-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rohittalukdar)
-
 # BookMyBus
 
-BookMyBus is a web application that allows users to search and book bus tickets. It features an intuitive user interface for selecting buses, booking seats, and managing travel itineraries. This project is built using Python, Flask, and MDBootstrap, with an emphasis on user authentication, seat selection, and real-time bus availability.
+Search intercity bus routes in India, compare fares, choose seats and download a demo ticket. The booking API handles competing requests for the same seat and lets passengers finish checkout during a message broker outage.
 
-## Features
+[Try the hosted demo](https://bookmybus-staging.vercel.app) · [Mobile view](docs/showcase/mobile.jpg) · [Departures](docs/showcase/departures.jpg) · [OpenAPI](docs/openapi.json)
 
-- **Bus Search**: Search buses by routes, timings, and availability.
-- **Seat Selection**: Interactive seat selection modal to choose available seats.
-- **User Authentication**: Secure login system with 'Remember Me' functionality and **OAuth support** (Google, GitHub, Twitter).
-- **Real-time Updates**: Bus availability and seat booking in real-time.
-- **24-Hour Time Format**: Departure and arrival times displayed in 24-hour format, with a hover-over explanation for next-day arrivals.
-- **Date Picker Integration**: Flatpickr date picker integrated with a custom calendar icon for easy date selection.
-- **Booking History**: View past bookings and upcoming trips in the user dashboard.
+![BookMyBus route search and popular routes to Jaipur, Goa and Agra](docs/showcase/home.jpg)
 
-## Tech Stack
+## Try a booking
 
-**Client:** MDBootstrap (MDB), HTML, CSS, JavaScript
+Search **Delhi → Jaipur** for **tomorrow**. Choose a departure, select a seat and create a test account to hold it for up to five minutes. Confirm the booking and open **My trips** to download the PDF.
 
-**Server:** Python (Flask), PostgreSQL
+Use fictional details only. The timetable is synthetic, checkout collects no payment and the PDF is invalid for travel. The hosted demo runs an earlier interface than the screenshots. If the first search times out, allow about a minute for Render to wake up, then [check API readiness](https://bookmybus-staging-api.onrender.com/health/ready) and retry.
 
-**Deployment:** Railway.io
+## How booking works
 
-## Installation
+The hosted demo runs **Next.js on Vercel**, **FastAPI on Render** and **PostgreSQL on Supabase**. The browser calls same-origin `/api/v1` routes. PostgreSQL determines which passenger owns each seat. A confirmation or cancellation saves the reservation change and its event in one transaction.
 
-[![Install Now](https://img.shields.io/badge/install-now-green.svg)](https://github.com/syncmee/bookmybus)
+The repository also includes a larger stack for local development and GitHub Actions. These services stay outside the hosted demo.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/syncmee/bookmybus.git
-   ```
-2. **Navigate to the project directory**: 
-   ```bash
-   cd bookmybus
-   ```
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **Run the app**:
-   ```bash
-   flask run
-   ```
+| Component | What it does | Explore |
+| --- | --- | --- |
+| Redis | Caches schedules, limits requests and coordinates short seat locks. The API falls back to the database if Redis goes offline. | [Backend setup](backend/README.md) |
+| Kafka and notification workers | Publish pending events from the outbox, retry failures and deduplicate delivery to a local inbox. | [Recovery and replay](docs/kafka.md) |
+| Kubernetes and Helm | Run replicas, migrations, rollout and rollback exercises on a local kind cluster. | [Deployment drills](docs/kubernetes.md) |
+| Prometheus and Grafana | Track seat conflicts, request latency, event backlog and consumer lag. | [Monitoring](docs/observability.md) |
 
-## Demo
+In a [local contention test](docs/progress.md#seat-hold-latency), 100 simultaneous requests for one seat produced **one successful hold, 99 conflicts and zero server errors**. In a [Kafka outage drill](docs/progress.md#remaining-exercises-completed-on-22-december-2026), checkout and PDF download succeeded while Kafka was down. After recovery, one notification reached the local inbox.
 
-![BookMyBus Demo](path-to-demo/demo.gif)
+## Run locally
 
-_Example of searching for buses and selecting seats_
+Start with a fresh clone, Python 3.11, Node.js 22 and two PowerShell terminals at the repository root. This setup uses SQLite and the real API. The root Flask entry point belongs to the legacy app.
 
-## Flow Map for BookMyBus
+**Terminal 1 · API**
 
-**1. User Journey**  
-Start: User Opens the App  
+```powershell
+python -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r backend/requirements-dev.txt
+$env:PYTHON_DOTENV_DISABLED = '1'
+$env:BMB_DATABASE_URL = 'sqlite:///./bookmybus-dev.db'
+$env:BMB_SECURE_COOKIE = 'false'
+$env:BMB_DEMO_CHECKOUT = 'true'
+& $py -m alembic -c backend/alembic.ini upgrade head
+& $py -m backend.seed
+& $py -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
 
-**User Authentication**:
-- Login/Signup Page
-- User can log in via credentials or use **OAuth** for Google, GitHub, or Twitter.
-- If the user selects "Remember Me," a session is stored.
-- Credentials are validated via the backend (Flask + PostgreSQL).
-- If invalid, display an error message.
-- If valid, redirect to the dashboard.
+**Terminal 2 · Web**
 
-**Search Buses**:
-- User enters:
-  - Departure City
-  - Destination City
-  - Date of Journey (via Flatpickr Date Picker)
-- Backend fetches available buses based on the search criteria from the database.
-- Results display in a list with:
-  - Bus Names
-  - Timings (in 24-hour format)
-  - Availability Status
-  - Price
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
 
-**Bus Selection**:
-- User selects a bus.
-- The system shows:
-  - Bus Details (Seats, Timing, Amenities, etc.)
-  - Seat Layout (Available/Booked seats indicated)
-  - Real-time seat availability (Seats update in real-time)
+Open [BookMyBus](http://127.0.0.1:3000) or the [interactive API docs](http://127.0.0.1:8000/docs). To refresh the 15-day timetable, rerun the seed command in the API terminal.
 
-**Seat Selection**:
-- User selects their seat(s).
-- The system updates the UI to mark selected seats and lock them temporarily.
-- The system checks:
-  - If selected seats are still available.
-  - If unavailable, display a message.
-  - If available, proceed.
+## Verification
 
-**Booking Confirmation**:
-- User confirms the booking.
-- User provides personal and payment details.
-- Payment Gateway Interaction (optional in this flow map).
-- Backend processes the booking:
-  - Updates the seat status in the database.
-  - Generates a booking confirmation.
-  - Redirects to the booking success page.
+| Check | Command |
+| --- | --- |
+| API tests, from the repository root | `.\.venv\Scripts\python.exe -m pytest backend/tests tests -q` |
+| Frontend checks, from `frontend/` | `npm run lint`, `npm test`, `npm run build` |
+| Browser flows, with a disposable local API | `npx playwright install chromium`, then `npm run e2e` from `frontend/` |
 
-**Booking History**:
-- User is redirected to the Dashboard showing:
-  - Upcoming trips.
-  - Booking history.
-  - Cancellation option (if allowed).
+GitHub Actions runs [PostgreSQL, Redis and Kafka checks](.github/workflows/backend.yml) and a [Kubernetes rollout and rollback](.github/workflows/deployment.yml). See [verification notes](docs/progress.md) for measured results and known limits.
 
-**2. Backend Processes**  
-
-**Database Interaction (PostgreSQL)**:
-- Bus Search: Fetch available buses based on route and date.
-- Seat Availability Check: Query the database to check which seats are available or booked.
-- User Authentication: Validate login credentials and handle OAuth.
-- Booking Confirmation: Update the seat booking status and store user booking information.
-
-**Session Management**:
-- The system manages user sessions for authenticated users and handles session timeouts.
-- If "Remember Me" is checked, the user’s session lasts longer until they log out manually.
-
-## Contributing
-
-Contributions are always welcome! Feel free to fork this project, make improvements, and submit a pull request. For major changes, please open an issue first.
+[Photo credits](frontend/public/travel/credits.txt)
