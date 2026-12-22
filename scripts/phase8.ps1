@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-# Install private monitoring on the local kind cluster after the Phase 8 app upgrade.
+# Install private monitoring on the local kind cluster after the app upgrade.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $tools = Join-Path $env:LOCALAPPDATA 'BookMyBus/tools'
@@ -7,6 +7,7 @@ if ($IsWindows) { $env:PATH = "$tools;$tools/windows-amd64;$env:PATH" }
 $env:KUBECONFIG = Join-Path $tools 'kind-config'
 Set-Location "$PSScriptRoot/.."
 if ((kubectl config current-context) -ne 'kind-bookmybus') { throw 'Unexpected cluster' }
+kubectl -n bmb get secret metrics-scrape -o name
 kubectl -n bmb rollout status deployment/api --timeout=120s
 kubectl -n bmb rollout status deployment/notification-metrics --timeout=120s
 helm lint deploy/monitoring

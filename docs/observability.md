@@ -1,12 +1,13 @@
 # Local booking and notification monitoring
 
-Run from PowerShell 7.4+ at the repository root. Use the [isolated kind setup](kubernetes.md). On a fresh cluster run the full Phase 7 script first. On an existing Phase 7 cluster rebuild the app once to add the dedicated web probe and API metrics.
+Run from PowerShell 7.4+ at the repository root. Use the [isolated kind setup](kubernetes.md). For a fresh cluster omit `-Stage Apps` to install the backing services too. For a Phase 8 upgrade run both scripts in order. The old Prometheus configuration receives HTTP 401 between upgrades.
 
 ```powershell
 pwsh -File scripts/phase7.ps1 -Stage Apps
 pwsh -File scripts/phase8.ps1
 $env:KUBECONFIG = "$env:LOCALAPPDATA/BookMyBus/tools/kind-config"
 kubectl -n bmb get deployments
+python scripts/verify_deployment.py
 kubectl -n bmb port-forward --address 127.0.0.1 svc/grafana 3300:3000
 ```
 
@@ -18,6 +19,21 @@ $password = kubectl -n bmb get secret grafana-admin -o jsonpath='{.data.password
 [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($password)) | Set-Clipboard
 Remove-Variable password
 ```
+
+## Phase 9 access controls
+
+The app script creates two independent Kubernetes Secrets on first use and reuses them on upgrade. Keep the generated values out of Helm values, shell arguments, ConfigMaps and logs.
+
+| Secret | Recipients | Purpose |
+| --- | --- | --- |
+| `metrics-db` | Inbox migration and exporter | `BMB_METRICS_DATABASE_URL` uses the PostgreSQL login `bmb_metrics` on the notification store. |
+| `metrics-scrape` | API, exporter and Prometheus | API and exporter read `BMB_METRICS_TOKEN`. Prometheus reads the mounted token file for both scrape jobs. |
+
+The migration uses the owner connection to provision the reader. The reader can select only `status` and `attempts` from `public.delivery_jobs` in the demo schema. Transactions default to read-only. The exporter receives neither the owner URL nor the contact token. A conflicting unmanaged reader role fails the upgrade. Investigate ownership before retrying.
+
+Direct scrapes require a bearer token. A missing or incorrect header returns HTTP 401. The web proxy returns HTTP 404 for private paths. The verification script checks both responses, effective database permissions, web headers, actual Prometheus target health, dashboard queries and rule evaluation. For HTTP 401 after an upgrade, check both releases and the Secret references. If the reader cannot connect, check the inbox migration and the exporter rollout.
+
+Changes to Secret values require restarting pods that consume them through environment variables. When rotating the reader password, run the migration with the new Secret before restarting the exporter. For a scrape token change restart both the API and exporter and ensure Prometheus has picked up the mounted file. Expect a scrape gap during rotation. Repeat verification. Rolling back the app to Phase 8 restores unauthenticated scrapes and the exporter's owner credentials.
 
 ## Read the dashboard
 
@@ -46,6 +62,6 @@ The [deployment workflow](../.github/workflows/deployment.yml) builds the three 
 
 ## Limits
 
-Use only on the local demo cluster. The API metrics and Prometheus endpoints have no authentication. Keep them inside the cluster and use loopback port forwarding for diagnostics. Anyone with network access to the API can scrape metrics. No ingress or Kubernetes service account token is required. The monitoring pods use ephemeral storage. Replacing a pod clears its local history or Grafana state. The dashboard and data source come from the chart. Prometheus retains up to six hours with a 256 MB block target.
+Use only on the local demo cluster. The Prometheus query API remains unauthenticated inside the cluster and HTTP traffic is plaintext. Keep these services private and use loopback port forwarding for diagnostics. Outside Helm, omitting `BMB_METRICS_TOKEN` preserves unauthenticated development scrapes. Only use that mode on a trusted local network. The monitoring pods use ephemeral storage. Replacing a pod clears its local history or Grafana state. The dashboard and data source come from the chart. Prometheus retains up to six hours with a 256 MB block target.
 
-The app release includes an unauthenticated notification exporter on port 9100. It shares the notification database credentials and needs a restricted read-only role before use outside the demo. Remove the monitoring release with `helm -n bmb uninstall monitoring` using the private kubeconfig. This leaves the generated Grafana secret and app exporter in place.
+Remove the monitoring release with `helm -n bmb uninstall monitoring` using the private kubeconfig. This leaves the generated Secrets, database role and app exporter in place.

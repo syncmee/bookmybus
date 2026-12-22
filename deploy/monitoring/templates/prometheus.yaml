@@ -52,9 +52,14 @@ spec:
             requests: {cpu: 50m, memory: 96Mi}
             limits: {cpu: 500m, memory: 384Mi}
           volumeMounts:
+            - {name: scrape, mountPath: /etc/bmb-scrape, readOnly: true}
             - {name: config, mountPath: /etc/prometheus, readOnly: true}
             - {name: data, mountPath: /prometheus}
       volumes:
+        - name: scrape
+          secret:
+            secretName: metrics-scrape
+            defaultMode: 0440
         - name: config
           configMap: {name: prometheus-config}
         - name: data

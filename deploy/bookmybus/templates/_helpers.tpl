@@ -4,10 +4,20 @@
   valueFrom:
     secretKeyRef: {name: booking-db, key: url}
 {{- end }}
-{{- if or (eq . "consumer") (eq . "worker") (eq . "inbox") (eq . "metrics") }}
+{{- if or (eq . "consumer") (eq . "worker") (eq . "inbox") }}
 - name: BMB_NOTIFICATION_DATABASE_URL
   valueFrom:
     secretKeyRef: {name: notification-db, key: url}
+{{- end }}
+{{- if or (eq . "inbox") (eq . "metrics") }}
+- name: BMB_METRICS_DATABASE_URL
+  valueFrom:
+    secretKeyRef: {name: metrics-db, key: url}
+{{- end }}
+{{- if or (eq . "api") (eq . "metrics") }}
+- name: BMB_METRICS_TOKEN
+  valueFrom:
+    secretKeyRef: {name: metrics-scrape, key: token}
 {{- end }}
 {{- if or (eq . "api") (eq . "worker") }}
 - name: BMB_NOTIFICATION_TOKEN

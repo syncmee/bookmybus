@@ -1,4 +1,4 @@
-"""Smoke-test the private kind demo from an existing web pod."""
+"""Check the private kind demo from the exporter and web pods."""
 
 import json
 import subprocess
@@ -44,6 +44,43 @@ if required.difference(images):
 if len(sys.argv) > 1 and images["web"] != sys.argv[1]:
     sys.exit("Unexpected web revision")
 
+# Verify effective permissions through the exporter's own connection. Check
+# privileges separately from the session's default read-only setting.
+print(
+    kubectl(
+        "exec",
+        "-i",
+        "deployment/notification-metrics",
+        "--",
+        "python",
+        "-",
+        source="""
+import os
+from sqlalchemy import create_engine
+
+if "BMB_NOTIFICATION_DATABASE_URL" in os.environ or "BMB_NOTIFICATION_TOKEN" in os.environ:
+    raise SystemExit("Unexpected notification credentials in exporter")
+with create_engine(os.environ["BMB_METRICS_DATABASE_URL"]).connect() as conn:
+    valid = conn.exec_driver_sql('''
+        SELECT current_user = 'bmb_metrics'
+           AND current_setting('transaction_read_only') = 'on'
+           AND NOT has_schema_privilege('public', 'CREATE')
+           AND NOT EXISTS (
+               SELECT FROM information_schema.columns
+               WHERE table_schema = 'public'
+                 AND (table_name <> 'delivery_jobs' OR column_name NOT IN ('status','attempts'))
+           )
+           AND NOT has_any_column_privilege('public.delivery_jobs', 'INSERT, UPDATE, REFERENCES')
+           AND NOT has_table_privilege('public.delivery_jobs', 'DELETE, TRUNCATE, TRIGGER')
+    ''').scalar_one()
+    if not valid:
+        raise SystemExit("Unexpected metrics role or privileges")
+    conn.exec_driver_sql("SELECT status, sum(attempts) FROM public.delivery_jobs GROUP BY status")
+print("Exporter login and column grants passed")
+""",
+    )
+)
+
 dashboard = Path(__file__).resolve().parents[1] / "deploy/monitoring/booking.json"
 queries = [
     target["expr"]
@@ -62,15 +99,32 @@ print(
         + json.dumps(queries)
         + ";\n"
         + """
-async function check(url, expected = 200) {
-  const response = await fetch(url, {redirect:"manual", signal:AbortSignal.timeout(8000)});
+async function check(url, expected = 200, headers = {}) {
+  const response = await fetch(url, {headers, redirect:"manual", signal:AbortSignal.timeout(8000)});
   if (response.status !== expected) throw Error(url + " returned " + response.status);
   return response;
 }
-for (const path of ["/", "/health/live", "/api/v1/cities"])
-  await check("http://web:3000" + path);
-for (const path of ["/metrics", "/internal", "/api/v1/metrics", "/api/v1/internal"])
+for (const path of ["/", "/health/live", "/api/v1/cities"]) {
+  const {headers} = await check("http://web:3000" + path);
+  if (headers.get("x-frame-options") !== "DENY" ||
+      headers.get("x-content-type-options") !== "nosniff" ||
+      headers.get("referrer-policy") !== "same-origin" ||
+      !headers.get("content-security-policy")?.includes("frame-ancestors 'none'"))
+    throw Error("Missing security headers on " + path);
+  if (path === "/health/live" && !headers.get("cache-control")?.includes("no-store"))
+    throw Error("Web probe must not be cached");
+}
+for (const path of ["/metrics", "/internal", "/api/v1/metrics", "/api/v1/internal",
+                    "/internal/v1/bookings/example/contact", "/api/v1/internal/v1/bookings/example/contact"])
   await check("http://web:3000" + path, 404);
+for (const url of ["http://api:8000/metrics", "http://notification-metrics:9100/metrics",
+                   "http://notification-metrics:9100/"]) {
+  for (const headers of [{}, {Authorization:"Bearer invalid"}]) {
+    const response = await check(url, 401, headers);
+    if (response.headers.get("www-authenticate") !== "Bearer" || (await response.text()).includes("bmb_"))
+      throw Error("Expected a Bearer challenge without metrics from " + url);
+  }
+}
 await check("http://grafana:3000/api/health");
 const prom = "http://prometheus:9090/api/v1/";
 async function query(expr) {

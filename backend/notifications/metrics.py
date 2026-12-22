@@ -1,16 +1,20 @@
 """Private, read-only exporter. Scrapes never wait on the broker or database."""
 
 import os
+from secrets import compare_digest
 from threading import Thread
 from time import monotonic, sleep
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 from confluent_kafka import OFFSET_INVALID, Consumer, KafkaException, TopicPartition
-from prometheus_client import CollectorRegistry, start_http_server
+from prometheus_client import CollectorRegistry, make_wsgi_app
 from prometheus_client.core import GaugeMetricFamily
+from prometheus_client.exposition import ThreadingWSGIServer
 from sqlalchemy import case, create_engine, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from .events import TOPIC
+from .reader import reader_url
 from .storage import delivery_jobs as jobs
 
 STATES = ("pending", "processing", "retry", "delivered")
@@ -111,9 +115,37 @@ class Snapshot:
             yield from latest[0]
 
 
+def metrics_app(registry, token):
+    serve = make_wsgi_app(registry)
+
+    def app(environ, start_response):
+        # Guard the whole WSGI app. The client serves metrics on any GET path.
+        if token is not None and (
+            not token
+            or not token.isascii()
+            or not token.isprintable()
+            or " " in token
+            or not compare_digest(
+                environ.get("HTTP_AUTHORIZATION", "").encode(),
+                f"Bearer {token}".encode(),
+            )
+        ):
+            start_response("401 Unauthorized", [("WWW-Authenticate", "Bearer")])
+            return [b""]
+        return serve(environ, start_response)
+
+    return app
+
+
+class SilentHandler(WSGIRequestHandler):
+    def log_message(self, *args):
+        # Like the stock Prometheus server, avoid logging raw request URLs.
+        pass
+
+
 def main():
     engine = create_engine(
-        os.environ["BMB_NOTIFICATION_DATABASE_URL"],
+        reader_url(os.environ["BMB_METRICS_DATABASE_URL"]),
         pool_pre_ping=True,
         hide_parameters=True,
     )
@@ -134,8 +166,9 @@ def main():
     ):
         registry.register(snapshot)
         Thread(target=snapshot.run, daemon=True).start()
-    _, server = start_http_server(9100, registry=registry)
-    server.join()
+    app = metrics_app(registry, os.getenv("BMB_METRICS_TOKEN"))
+    with make_server("", 9100, app, ThreadingWSGIServer, SilentHandler) as server:
+        server.serve_forever()
 
 
 if __name__ == "__main__":

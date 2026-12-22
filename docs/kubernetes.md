@@ -41,4 +41,4 @@ kubectl -n bmb exec booking-db-0 -- psql -U postgres -d bmb -c "select attempts,
 kubectl -n bmb exec notification-db-0 -- psql -U postgres -d bmb -c "select status,count(*) from delivery_jobs join local_inbox using(event_id) where event_id='EVENT_ID' group by status"
 ```
 
-See [local monitoring](observability.md) for the Phase 8 dashboard.
+See [local monitoring](observability.md) for the dashboard and Phase 9 access controls. When upgrading from Phase 8, run `pwsh -File scripts/phase8.ps1` after the app upgrade to switch both Prometheus jobs to authenticated scrapes.

@@ -8,6 +8,7 @@ const API_PROXY_ORIGIN = process.env.API_PROXY_ORIGIN ?? "http://127.0.0.1:8000"
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   devIndicators: false,
   turbopack: {
     rules: {
@@ -17,13 +18,31 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async rewrites() {
+  async headers() {
     return [
       {
-        source: "/api/v1/:path*",
-        destination: `${API_PROXY_ORIGIN}/api/v1/:path*`,
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "same-origin" },
+        ],
       },
     ];
+  },
+  async rewrites() {
+    // Keep in sync with docs/openapi.json. Unknown paths stay on the web server.
+    const routes = [
+      "auth/login", "auth/logout", "auth/me", "auth/register",
+      "cities", "trips", "trips/:id", "trips/:id/seats",
+      "holds", "holds/:id", "holds/:id/release",
+      "bookings", "bookings/:id", "bookings/:id/cancel", "bookings/:id/ticket",
+    ];
+    return routes.map((route) => ({
+      source: `/api/v1/${route.replace(":id", ":id([a-zA-Z0-9_-]+)")}`,
+      destination: `${API_PROXY_ORIGIN}/api/v1/${route}`,
+    }));
   },
 };
 

@@ -1,8 +1,10 @@
 """Per-API-process request metrics and shared booking database gauges."""
 
+import os
+from secrets import compare_digest
 from time import perf_counter
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     CollectorRegistry,
@@ -58,6 +60,7 @@ class OutboxCollector:
 
 
 def install_metrics(api: FastAPI):
+    token = os.getenv("BMB_METRICS_TOKEN")
     registry = CollectorRegistry()
     registry.register(OutboxCollector(api.state.db))
     conflicts = Counter(
@@ -95,7 +98,18 @@ def install_metrics(api: FastAPI):
                 )
 
     @api.get("/metrics", include_in_schema=False)
-    def metrics():
+    def metrics(request: Request):
+        if token is not None:
+            auth = request.headers.getlist("authorization")
+            if (
+                not token
+                or not token.isascii()
+                or not token.isprintable()
+                or " " in token
+                or len(auth) != 1
+                or not compare_digest(auth[0].encode(), f"Bearer {token}".encode())
+            ):
+                return Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
         return Response(
             generate_latest(registry), headers={"Content-Type": CONTENT_TYPE_LATEST}
         )

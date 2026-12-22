@@ -1,7 +1,7 @@
 images:
-  api: bookmybus-api:phase8
-  notifications: bookmybus-notifications:phase8
-  web: bookmybus-web:phase8
+  api: bookmybus-api:phase9
+  notifications: bookmybus-notifications:phase9
+  web: bookmybus-web:phase9
 replicas:
   web: 2
   api: 2

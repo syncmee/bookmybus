@@ -23,8 +23,10 @@ kubectl wait --for=condition=Ready nodes --all --timeout=120s
 function Initialize-DemoSecret([string]$Name) {
     if (kubectl -n bmb get secret $Name --ignore-not-found -o name) { return }
     $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-    $fields = if ($Name -eq 'contact') { @{ token = $password } } else {
-        @{ password = $password; url = "postgresql+psycopg://postgres:$password@${Name}:5432/bmb" }
+    $fields = switch ($Name) {
+        { $_ -in 'contact','metrics-scrape' } { @{ token = $password } }
+        'metrics-db' { @{ url = "postgresql+psycopg://bmb_metrics:$password@notification-db:5432/bmb" } }
+        default { @{ password = $password; url = "postgresql+psycopg://postgres:$password@${Name}:5432/bmb" } }
     }
     @{ apiVersion = 'v1'; kind = 'Secret'; metadata = @{name = $Name}; stringData = $fields } |
         ConvertTo-Json | kubectl -n bmb create -f -
@@ -36,6 +38,8 @@ if ($Stage -ne 'Apps') {
     helm upgrade --install services deploy/local-services -n bmb --wait --timeout 6m
 }
 if ($Stage -ne 'Services') {
+    # Existing clusters also need these secrets on their first Phase 9 app upgrade.
+    foreach ($name in 'metrics-db','metrics-scrape') { Initialize-DemoSecret $name }
     $images = @()
     foreach ($name in 'api','notifications','web') {
         $source = @{api='backend'; notifications='backend/notifications'; web='frontend'}[$name]
