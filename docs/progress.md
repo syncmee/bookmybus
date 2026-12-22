@@ -1,10 +1,19 @@
 # BookMyBus project handoff
 
-**Current milestone:** Phase 7 [kind and Helm deployment](kubernetes.md) and Phase 8 [monitoring and deployment verification](observability.md) are on [codex/phase-7-kubernetes](https://github.com/syncmee/bookmybus/tree/codex/phase-7-kubernetes). The branch builds on Phase 6 commit `760217a`. Check the current branch before assuming `main` includes this work.
+**Current milestone** — Phase 9 production readiness starts with [monitoring access controls](observability.md#phase-9-access-controls) and the web proxy boundary. Local work is on [codex/phase-7-kubernetes](https://github.com/syncmee/bookmybus/tree/codex/phase-7-kubernetes) above `c3a9476`. Phase 9 application commit [c5b5237](https://github.com/syncmee/bookmybus/commit/c5b5237) starts this work. Keep the pre-existing frontend refresh and agent configuration edits separate.
 
-**Next planned milestone:** Harden monitoring access before moving beyond the demo.
+**Next planned milestone** — Restrict Prometheus query access and secure in-cluster transport before moving beyond the demo. Choose alert recipients and thresholds for the target environment.
 
-**Last verified application commit:** [5011239](https://github.com/syncmee/bookmybus/commit/501123948c83358405f3ecf49ee1f8d49d1e330e) includes the web health route and search accessibility fix. Other local frontend refresh and agent configuration changes are outside this push.
+**Last hosted application verification** — [5011239](https://github.com/syncmee/bookmybus/commit/501123948c83358405f3ecf49ee1f8d49d1e330e) includes the web health route and search accessibility fix. The hosted results below cover Phase 8.
+
+## Phase 9 local work on 22 December 2026
+
+- JARVIS added bearer authentication to the API and notification exporter scrapes. The exporter requires its own PostgreSQL URL. The optional inbox migration provisions `bmb_metrics` with column grants for `delivery_jobs.status` and `delivery_jobs.attempts`. Consumer and worker credentials stay separate from the exporter. No event format changes.
+- FRIDAY limited web rewrites to the 15 public OpenAPI paths and added frame, content type and referrer protections. ESLint, TypeScript and 31 Vitest cases passed. The route check matched all 15 paths and excluded nine local paths.
+- Stark wired two new Secrets into the app and monitoring charts and expanded the deployment smoke check. All three Helm charts passed lint. The Docker builds used the current working tree, including the earlier UI edits.
+- ULTRON ran the SQLite suite with 50 passes and four integration skips. Review found an owner URL option could override the database host. JARVIS rejected owner query options during provisioning. All 17 access tests passed after the fix, including the new regression. Ruff and the OpenAPI snapshot comparison passed.
+- The first local migration granted only SELECT on the two intended columns according to PostgreSQL. Docker stopped before final results could be collected. Verify the corrected image and authenticated monitoring before staging. No public deployment or live CVE scan.
+- Keep both monitoring services private. In kind, missing or invalid scrape credentials should return HTTP 401. Standalone development without `BMB_METRICS_TOKEN` still permits unauthenticated scrapes. The Prometheus query API remains reachable from other pods. The local cluster has no TLS or external alert receiver.
 
 ## Hosted verification on 22 December 2026
 
@@ -46,6 +55,7 @@ Build a working bus booking demo that demonstrates hands-on Python backend engin
 | 6 | Independent [notification service](../backend/notifications/) with its own image, storage migration, consumer and delivery worker. The worker uses authenticated contact lookup and a local inbox. |
 | 7 | [Local kind deployment](kubernetes.md) with separate services, two PostgreSQL stores, migrations, rollback, contention and outage drills. |
 | 8 | Private API, outbox, Kafka and notification monitoring, outage alerts, CI rollout and rollback exercise, and load measurements. |
+| 9 (in progress) | Authenticated kind scrapes, a restricted notification reader and web proxy hardening. |
 
 ## Follow one booking
 
@@ -149,7 +159,7 @@ Run `python -m pytest backend/tests tests -q` with the development dependencies.
 
 ## Next work when requested
 
-- **Deployment follow-up** — Give the exporter a dedicated read-only database role and define alert routing and thresholds appropriate for the deployment.
+- **Deployment follow-up** — Protect the Prometheus query API, secure transport, separate runtime roles from database owners and define alert routing and thresholds for the deployment.
 - **Product gaps** — Real operator inventory, payment verification and refunds, external delivery, multiple passenger details and frontend cancellation. The cancellation API already exists. Production also needs broker redundancy, secure transport and review of proxy-based rate limits.
 
 See the [distributed booking plan](distributed-booking-plan.md) for acceptance exercises. Update this handoff after milestones with the branch, verified commit, decisions, results, blockers and next work. Keep proposed features separate from completed work.
