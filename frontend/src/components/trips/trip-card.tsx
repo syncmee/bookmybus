@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -27,8 +28,11 @@ export function TripCard({ trip, fromName, toName }: TripCardProps) {
   const overnight = dayOffsetLabel(trip.departsAt, trip.arrivesAt);
 
   return (
-    <Card className="departure">
-      <CardContent className="grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6 sm:p-5">
+    <Card className="departure py-0">
+      <CardContent className="grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6 sm:p-5 lg:grid-cols-[150px_1fr_auto]">
+        <div className="relative h-24 overflow-hidden rounded-xl sm:col-span-2 lg:col-span-1 lg:h-full lg:min-h-36">
+          <Image src={trip.busType.toLowerCase().includes("sleeper") ? "/travel/coaches.webp" : "/travel/mountain-road.webp"} alt="" fill loading="eager" sizes="(max-width: 780px) 100vw, (max-width: 1023px) 780px, 380px" className="object-cover" />
+        </div>
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-heading text-xl font-bold">{trip.operatorName}</span>

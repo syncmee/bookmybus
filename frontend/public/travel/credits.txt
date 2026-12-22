@@ -1,0 +1,8 @@
+BookMyBus uses WebP versions of the following CC0 photographs.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Jaipur by Iloveplantsforever — https://commons.wikimedia.org/wiki/File:Hawa_Mahal_2025.jpg
+Goa by FaizanAhmad21 — https://commons.wikimedia.org/wiki/File:Candolim_Beach_Goa.jpg
+Agra by Simon Steinberger — https://commons.wikimedia.org/wiki/File:Taj-Mahal_CC0.jpg
+
+Mountain road and coaches are resized from the original BookMyBus static/images/bus-img1.webp and bus-img.webp.

@@ -1,6 +1,3 @@
-/* Hallmark | BookMyBus | app redesign | Pink City route poster */
-/* Critique: keep the form on clear paper and avoid competing ornament in the timetable. */
-/* Waive 80: the route poster depicts the Delhi-Jaipur service and its moving coach. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -53,91 +50,87 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/*
- * BookMyBus design tokens — "the route line".
- * Highway-sign green for identity and states, marigold reserved for the
- * primary commercial action (CTA), ink on cool paper for everything else.
- */
+
 :root {
   --font-atkinson: "Atkinson Hyperlegible";
   --font-display: "Bricolage Grotesque Variable";
-  --background: #fffdf7;
+  --background: #f7f7fc;
   --sky: #ffedcb;
-  --ink: #073e3c;
-  --shade: #133f3615;
+  --ink: #181624;
+  --shade: #20155317;
   --foreground: var(--ink);
   --card: oklch(1 0 0);
   --card-foreground: var(--ink);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--ink);
-  --primary: #08665d;
-  --primary-foreground: oklch(0.985 0.004 170);
-  --secondary: oklch(0.945 0.01 170);
-  --secondary-foreground: oklch(0.28 0.02 172);
-  --muted: oklch(0.95 0.006 165);
-  --muted-foreground: oklch(0.5 0.02 168);
-  --accent: oklch(0.94 0.012 170);
-  --accent-foreground: oklch(0.28 0.02 172);
-  --cta: #ffb839;
+  --primary: #5736be;
+  --primary-foreground: oklch(0.985 0.004 292);
+  --secondary: oklch(0.945 0.01 292);
+  --secondary-foreground: oklch(0.28 0.02 292);
+  --muted: oklch(0.95 0.006 292);
+  --muted-foreground: oklch(0.5 0.02 292);
+  --accent: oklch(0.94 0.012 292);
+  --accent-foreground: oklch(0.28 0.02 292);
+  --cta: #ffcf46;
   --cta-foreground: oklch(0.24 0.03 80);
   --destructive: oklch(0.52 0.19 27);
   --destructive-foreground: oklch(0.985 0.01 27);
-  --border: oklch(0.92 0.008 165);
-  --input: #798c82;
-  --ring: oklch(0.55 0.08 178);
-  --chart-1: #08665d;
-  --chart-2: #ffb839;
+  --border: oklch(0.92 0.008 292);
+  --input: #a39fb4;
+  --ring: oklch(0.55 0.08 292);
+  --chart-1: #5736be;
+  --chart-2: #ffcf46;
   --chart-3: oklch(0.65 0.09 190);
-  --chart-4: oklch(0.5 0.02 168);
+  --chart-4: oklch(0.5 0.02 292);
   --chart-5: oklch(0.62 0.12 45);
   --radius: 0.75rem;
-  --sidebar: oklch(0.985 0.004 170);
+  --sidebar: oklch(0.985 0.004 292);
   --sidebar-foreground: var(--ink);
-  --sidebar-primary: #08665d;
-  --sidebar-primary-foreground: oklch(0.985 0.004 170);
-  --sidebar-accent: oklch(0.94 0.012 170);
-  --sidebar-accent-foreground: oklch(0.28 0.02 172);
-  --sidebar-border: oklch(0.92 0.008 165);
-  --sidebar-ring: oklch(0.55 0.08 178);
+  --sidebar-primary: #5736be;
+  --sidebar-primary-foreground: oklch(0.985 0.004 292);
+  --sidebar-accent: oklch(0.94 0.012 292);
+  --sidebar-accent-foreground: oklch(0.28 0.02 292);
+  --sidebar-border: oklch(0.92 0.008 292);
+  --sidebar-ring: oklch(0.55 0.08 292);
 }
 
 .dark {
   --sky: #163e39;
-  --ink: #fffdf7;
-  --background: oklch(0.19 0.01 170);
-  --foreground: oklch(0.94 0.006 170);
-  --card: oklch(0.235 0.012 170);
-  --card-foreground: oklch(0.94 0.006 170);
-  --popover: oklch(0.235 0.012 170);
-  --popover-foreground: oklch(0.94 0.006 170);
-  --primary: oklch(0.72 0.1 172);
-  --primary-foreground: oklch(0.2 0.02 172);
-  --secondary: oklch(0.28 0.014 170);
-  --secondary-foreground: oklch(0.92 0.008 170);
-  --muted: oklch(0.27 0.012 170);
-  --muted-foreground: oklch(0.68 0.014 168);
-  --accent: oklch(0.3 0.016 170);
-  --accent-foreground: oklch(0.94 0.006 170);
-  --cta: oklch(0.75 0.14 75);
+  --ink: #f7f7fc;
+  --background: oklch(0.19 0.01 292);
+  --foreground: oklch(0.94 0.006 292);
+  --card: oklch(0.235 0.012 292);
+  --card-foreground: oklch(0.94 0.006 292);
+  --popover: oklch(0.235 0.012 292);
+  --popover-foreground: oklch(0.94 0.006 292);
+  --primary: #c2afff;
+  --primary-foreground: oklch(0.2 0.02 292);
+  --secondary: oklch(0.28 0.014 292);
+  --secondary-foreground: oklch(0.92 0.008 292);
+  --muted: oklch(0.27 0.012 292);
+  --muted-foreground: oklch(0.68 0.014 292);
+  --accent: oklch(0.3 0.016 292);
+  --accent-foreground: oklch(0.94 0.006 292);
+  --cta: #ffcf46;
   --cta-foreground: oklch(0.22 0.03 80);
   --destructive: oklch(0.62 0.19 27);
   --destructive-foreground: oklch(0.985 0.01 27);
   --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.6 0.09 178);
-  --chart-1: oklch(0.72 0.1 172);
+  --input: #87819d;
+  --ring: oklch(0.6 0.09 292);
+  --chart-1: oklch(0.72 0.1 292);
   --chart-2: oklch(0.75 0.14 75);
   --chart-3: oklch(0.65 0.09 190);
-  --chart-4: oklch(0.68 0.014 168);
+  --chart-4: oklch(0.68 0.014 292);
   --chart-5: oklch(0.62 0.12 45);
-  --sidebar: oklch(0.235 0.012 170);
-  --sidebar-foreground: oklch(0.94 0.006 170);
-  --sidebar-primary: oklch(0.72 0.1 172);
-  --sidebar-primary-foreground: oklch(0.2 0.02 172);
-  --sidebar-accent: oklch(0.3 0.016 170);
-  --sidebar-accent-foreground: oklch(0.94 0.006 170);
+  --sidebar: oklch(0.235 0.012 292);
+  --sidebar-foreground: oklch(0.94 0.006 292);
+  --sidebar-primary: oklch(0.72 0.1 292);
+  --sidebar-primary-foreground: oklch(0.2 0.02 292);
+  --sidebar-accent: oklch(0.3 0.016 292);
+  --sidebar-accent-foreground: oklch(0.94 0.006 292);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.6 0.09 178);
+  --sidebar-ring: oklch(0.6 0.09 292);
 }
 
 @layer base {
@@ -190,31 +183,42 @@
 html, body { overflow-x: clip; }
 h1, h2 { min-width: 0; overflow-wrap: break-word; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-body:has(.journey) > header { background: var(--sky); border-color: transparent; }
-.journey {
-  --overlap: 60px;
-  background: linear-gradient(var(--sky) calc(100% - var(--overlap)), transparent 0);
-}
 .scenery {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  min-height: clamp(340px, 33vw, 410px);
-  padding-block: 24px 48px;
+  min-height: clamp(410px, 35vw, 520px);
+  padding-block: 48px 110px;
+  background: #17171b;
+  color: white;
+}
+.mountain-road, .scenery::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.mountain-road {
+  left: 22%;
+  mask-image: linear-gradient(to right, transparent, black 30%);
+}
+.mountain-road img { transform-origin: 45% 60%; }
+.scenery::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #15141c 0%, #15141ce6 18%, transparent 58%),
+              linear-gradient(0deg, #15141c90, transparent 38%);
 }
 .scenery h1 {
-  font-size: clamp(48px, 6.45vw, 82px);
+  font-size: clamp(54px, 6.4vw, 86px);
   font-weight: 800;
   line-height: .96;
-  letter-spacing: -.063em;
+  letter-spacing: -.055em;
 }
-.scenery p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 24px; }
-.pink-city {
-  position: absolute;
-  width: 63%;
-  right: -6%;
-  bottom: -1%;
-}
+.scenery p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 28px; }
+.journey .search-card { margin-top: -66px; }
+.pink-city { width: 100%; }
 .search-card {
   position: relative;
   overflow: visible;
@@ -240,26 +244,74 @@ main form.space-y-4 input, main form.space-y-4 button[type=submit] { height: 48p
 .journey-form input::placeholder { color: var(--muted-foreground); }
 .journey-form label { font-weight: bold; }
 .journey-form button[type=submit] { height: 48px; font-size: 17px; }
-.timetable a { transition: color .16s; }
-.timetable a:hover { color: var(--primary); border-color: currentColor; }
-.departure { border-inline-start: 5px solid var(--primary); }
+#routes { scroll-margin-top: 90px; }
+.route-photo, .route-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 5px;
+  padding: 20px 64px 20px 20px;
+  border-radius: 20px;
+  overflow: hidden;
+  height: 100%;
+}
+.route-photo {
+  background: #201f2c;
+  min-height: clamp(190px, 17vw, 240px);
+  color: white;
+}
+.route-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0d0c19f5, #0d0c1990 38%, transparent 78%);
+}
+.route-photo img { z-index: 0; }
+.route-photo::before, .route-photo span { z-index: 1; }
+.route-link { background: var(--secondary); justify-content: center; }
+.route-open {
+  position: absolute;
+  right: 15px;
+  bottom: 20px;
+  background: white;
+  color: #191621;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.timetable a:is(:hover,:focus-visible) .route-open { background: var(--cta); }
+.departure { border-radius: 22px; }
+.departure img { transition: scale .6s; }
+@media (prefers-reduced-motion: no-preference) {
+  .route-photo img { transition: scale .7s; }
+  .route-open { transition: translate .26s, background .26s; }
+  .timetable a:is(:hover,:focus-visible) .route-open { translate: 2px -3px; }
+  .route-photo:hover img, .departure:hover img { scale: 1.06; }
+}
+
 .departure:hover { box-shadow: 0 6px 22px var(--shade); }
 footer nav a { display: inline-block; padding-block: 4px; }
 @media(min-width:960px) {
   .journey-form.hero { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
 }
 @media(max-width:959px) {
-  .journey { --overlap: 120px; }
-  .scenery { min-height: 285px; }
-  .scenery h1 { font-size: 6.3vw; }
+  .scenery { min-height: 355px; }
   .scenery p { max-width: 260px; }
 }
 @media(max-width:700px) {
-  .journey { --overlap: 220px; }
-  .scenery { display: block; padding: 22px 0 0; min-height: 0; text-align: center; }
-  .scenery h1 { font-size: clamp(40px, 12vw, 64px); }
-  .scenery p { max-width: none; margin-top: 12px; font-size: 16px; }
-  .pink-city { position: relative; width: 100%; max-width: 460px; margin: 6px auto -6px; right: 0; }
+  .scenery { align-items: start; min-height: 365px; padding-block: 25px 170px; }
+  .scenery h1 { font-size: clamp(42px, 11vw, 58px); }
+  .scenery p { max-width: none; margin-top: 16px; font-size: 16px; }
+  .mountain-road {
+    inset: 95px -20% 0 -10%;
+    mask-image: linear-gradient(to bottom, transparent, black 37%);
+  }
+  .mountain-road img { object-position: 32% center; }
+  .scenery::before { background: linear-gradient(#17171b 25%, transparent 63%); }
+  .journey .search-card { margin-top: -45px; }
   .cities, .dates { grid-template-columns: minmax(0,1fr); position: relative; }
   .swap { position: absolute; right: 10px; top: calc(50% - 8px); padding: 0; z-index: 1; }
   .swap svg { transform: rotate(90deg); }
@@ -267,7 +319,7 @@ footer nav a { display: inline-block; padding-block: 4px; }
   button[data-slot=button], a[data-slot=button] { min-height: 44px; }
   [data-slot=sheet-trigger] { min-width: 44px; min-height: 44px; }
   .timetable { padding-block: 40px; }
-  .timetable a { padding-block: 18px; }
+  .route-photo { min-height: 165px; }
 }
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after {
@@ -276,3 +328,42 @@ footer nav a { display: inline-block; padding-block: 4px; }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+.destination { position: relative; display: inline-block; }
+.destination svg {
+  position: absolute;
+  width: 95%;
+  bottom: -.17em;
+  left: 0;
+  color: var(--cta);
+}
+.night-sky { display: none; }
+.dark .night-sky { display: inline; }
+.dark .swap button { color: var(--foreground); background: var(--secondary); }
+
+.dark .journey-form input::placeholder { color: #b4c6c2; }
+.dark .city-clouds { opacity: .4; }
+.dark .skyline { filter: saturate(.8) brightness(.82); }
+
+.search-card:focus-within { box-shadow: 0 15px 42px var(--shade), 0 0 0 2px var(--primary); }
+.swap button:is(:hover,:focus-visible) { background: var(--primary); color: var(--primary-foreground); }
+[data-slot=button]:not(:disabled), .coach-grid button:enabled { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .destination path { stroke-dasharray: 1; animation: underline-trip .8s .2s ease-out backwards; }
+  .night-sky path { animation: star-glint 2s ease-in-out 2; }
+  .night-sky path:nth-child(odd) { animation-delay: .5s; }
+  .swap svg { transition: rotate .4s cubic-bezier(.2,.8,.2,1.25); }
+  .search-card, .departure { transition: box-shadow .25s; }
+  [data-slot=button] {
+    transition: background-color .18s, color .18s, scale .18s, box-shadow .18s;
+  }
+  [data-slot=button]:active { scale: .96; }
+  .journey-form button[type=submit]:hover { box-shadow: 0 4px 0 #b96b10; }
+  .departure { animation: departure-in .4s ease-out backwards; }
+  .departure:nth-child(2) { animation-delay: .09s; }
+}
+@keyframes star-glint { 50% { opacity: .28; } }
+@keyframes underline-trip { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@keyframes departure-in { from { translate: 0 14px; opacity: .45; } }

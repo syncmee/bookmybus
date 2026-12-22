@@ -288,7 +288,10 @@ function Flow({
         <div className="min-w-0">
           {!hold ? (
             inventory.isPending ? (
-              <p role="status">Loading seats…</p>
+              <div className="booking-panel" role="status">
+                <p>Loading seats…</p>
+                <div className="mx-auto mt-4 h-72 max-w-xs animate-pulse rounded-3xl bg-muted" aria-hidden />
+              </div>
             ) : inventory.isError ? (
               <button
                 className="booking-panel"

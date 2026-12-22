@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowRight, Download, TicketCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,9 @@ export function Summary({
 }) {
   return (
     <section aria-label="Journey summary" className="booking-panel">
+      <div className="relative mb-4 h-24 overflow-hidden rounded-xl">
+        <Image src="/travel/coaches.webp" alt="" fill loading="eager" sizes="(max-width: 760px) 100vw, 485px" className="object-cover" />
+      </div>
       <div className="flex flex-wrap justify-between gap-2">
         <strong>{trip.operator}</strong>
         <span className="text-sm text-primary">{trip.bus_type}</span>
@@ -73,7 +77,7 @@ export function Receipt({ booking }: { booking: Reservation }) {
   const confirmed = booking.status === "confirmed";
   return (
     <div className="checkout mx-auto max-w-xl px-4 py-10">
-      <div className="mb-6 text-center">
+      <div className="mb-6 text-center" data-confirmed={confirmed} role="status">
         <TicketCheck className="mx-auto mb-3 size-10 text-primary" />
         <h1>{confirmed ? "Demo booking confirmed" : "Booking cancelled"}</h1>
         <p className="mt-2">

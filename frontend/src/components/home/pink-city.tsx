@@ -27,12 +27,22 @@ export function PinkCity() {
         <g id="wheel">
           <circle r="25" fill="#102d32"/><circle r="15" fill="#6b9690"/>
           <circle r="11" fill="#ffe6aa"/><circle r="6" fill="#153f43"/>
+          <path d="M0 -9V-4M0 4V9M-9 0H-4M4 0H9" stroke="#153f43" strokeWidth="3"/>
         </g>
       </defs>
-      <circle fill="#ffc048" cx="304" cy="175" r="114"/>
-      <path fill="#fffaf0" d="M54 133q4 -11 34 -11q17 -27 54 -12q31 -6 40 11q39 0 50 12ZM560 64q14 -9 40 -9q24 -27 53 -8q22 -4 39 9l45 8Z"/>
-      <path stroke="#1d514a" fill="none" strokeWidth="3" strokeLinecap="round" d="M149 78q10 -4 18 5q5 -10 17 -11m6 -20q7 -1 12 5q2 -8 11 -9m177 40q6 -3 12 3q4 -8 11 -8"/>
-      <g clipPath="url(#skyline)">
+      <g className="city-sun">
+        <circle fill="#ffc048" cx="304" cy="175" r="114"/>
+        <circle fill="none" stroke="currentColor" strokeOpacity=".14" cx="304" cy="175" r="126"/>
+        <g className="night-sky" fill="#fff4bf">
+          <circle cx="304" cy="175" r="114"/>
+          {[ [78,84], [201,35], [420,44], [597,110], [727,101], [528,17], [266,18] ].map(([x,y]) =>
+            <path key={x} transform={`translate(${x} ${y})`} d="M0 -9L2 -2L7 0L2 2L0 9L-2 2L-7 0L-2 -2Z"/>
+          )}
+        </g>
+      </g>
+      <path className="city-clouds" fill="#fffaf0" d="M54 133q4 -11 34 -11q17 -27 54 -12q31 -6 40 11q39 0 50 12ZM560 64q14 -9 40 -9q24 -27 53 -8q22 -4 39 9l45 8Z"/>
+      <path className="city-birds" stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" d="M149 78q10 -4 18 5q5 -10 17 -11m6 -20q7 -1 12 5q2 -8 11 -9m177 40q6 -3 12 3q4 -8 11 -8"/>
+      <g className="skyline" clipPath="url(#skyline)">
       <path fill="#f7b77d" d="M-60 334Q123 260 178 218T344 172T586 201L800 113V372H-60Z"/>
       <path fill="#ef9466" d="M-30 360L160 230H190V216H228V227H267V198H300V229H705V157H760V131H800V380Z"/>
       <g className="palace">
@@ -54,7 +64,7 @@ export function PinkCity() {
       </g>
       <use href="#tree" transform="translate(666 321) rotate(10) scale(1.18)"/>
       <use href="#tree" transform="translate(159 335) rotate(-12) scale(.84)"/>
-      <g className="coach">
+      <g className="city-coach">
         <ellipse cx="400" cy="379" rx="225" ry="8" fill="#133f3d"/>
         <path fill="#123c3d" d="M201 315H585V365H201Z"/>
         <path fill="#fff2cb" d="M193 349V224Q193 197 223 197H534Q564 197 577 238L599 299V347Z"/>
@@ -73,10 +83,22 @@ export function PinkCity() {
         <path fill="#ffba31" d="M193 295H358Q399 295 436 317Q462 334 502 335H455Q421 335 385 317Q355 303 316 303H193Z"/>
         <path fill="#ff7747" d="M193 303H316Q355 303 385 317Q421 335 455 335H413Q390 335 348 319Q320 311 279 311H193Z"/>
         <path stroke="#163e45" strokeWidth="5" fill="none" d="M561 227H606V248M259 203V186H457V203M290 186V202M428 186V202"/>
+        <g className="luggage">
+          <path d="M319 158v-6h23v6m49 11v-7h18v7" stroke="#153f43" strokeWidth="4" fill="none"/>
+          <rect x="293" y="157" width="76" height="27" rx="6" fill="#e85d37"/>
+          <path d="M307 157v27m48-27v27" stroke="#8c3d2f" strokeWidth="6"/>
+          <rect x="375" y="168" width="49" height="16" rx="5" fill="#ffb839"/>
+          <path d="M385 168v16m28-16v16" stroke="#af671e" strokeWidth="4"/>
+        </g>
+        <path className="night-sky" d="M599 317L721 347L712 370L599 327Z" fill="#fff2a4" opacity=".32"/>
         <rect x="600" y="243" width="13" height="22" rx="5" fill="#143d43"/>
         <rect x="578" y="317" width="21" height="10" rx="4" fill="#ffeda0"/>
         <rect x="190" y="313" width="9" height="15" fill="#ff794a"/>
-        <use href="#wheel" x="267" y="354"/><use href="#wheel" x="519" y="354"/>
+        {[267,519].map(x =>
+          <g key={x} transform={`translate(${x} 354)`}>
+            <g className="road-wheel"><g className="city-wheel"><use href="#wheel"/></g></g>
+          </g>
+        )}
       </g>
     </svg>
   );

@@ -1,24 +1,16 @@
-import { cn } from "@/lib/utils";
+import Image from "next/image";
 
-/**
- * BookMyBus mark: a highway-green tile with the bus, and a wordmark riding a
- * route line. The line is the brand device reused across the product.
- */
-export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
+export function Logo() {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center -rotate-6 rounded-xl bg-primary text-primary-foreground"
-      >
-        <BusGlyph className="size-5" />
-      </span>
-      {!compact && (
-        <span className="font-heading text-2xl font-extrabold tracking-[-0.055em] text-foreground">
-          BookMyBus
-        </span>
-      )}
-    </span>
+    <Image
+      src="/bookmybus.png"
+      width={377}
+      height={84}
+      alt="BookMyBus"
+      className="h-auto w-36 dark:invert sm:w-44"
+      loading="eager"
+      unoptimized
+    />
   );
 }
 
